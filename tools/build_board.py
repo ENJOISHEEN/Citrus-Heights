@@ -86,13 +86,15 @@ def bf_card(pub):
         f'<div class="tw" style="margin-top:6px"><b>Service discounts</b>{bf_table(SERVICE,pub,cols=("Deal","Timing","Notes"))}</div>'
         '</details>')
     return f'<div class="card"><h3>🖤 Black Friday deals — {_timing(BF_START,BF_END)}</h3><ul>{bullets}</ul>{details}</div>'
+CLEAN_TIERS=[
+    ('Top','Albert, Brianna, De-Jon','Organize equipment · safe · BAPIs'),
+    ('Middle','Nancy, Kevin, Kenneth, Jayme, Justin, Andrew, Ashton','Trash · table tops · supply rack &amp; ordering'),
+    ('Bottom','Daisy, Josh, Joe','Vacuum sales floor (if you open) · mop back room · clean bathrooms'),
+]
 def clean_html(pub):
-    w=(pub-dt.date(2026,10,12)).days//7
-    mon=dt.date(2026,10,12)+dt.timedelta(days=7*w); sun=mon+dt.timedelta(days=6); nm=mon+dt.timedelta(days=7)
-    t1=''.join(f'<tr><td class="nm">{ZONES[k]}</td><td>{GROUPS[(k-w)%5]}</td></tr>' for k in range(5))
-    t2=''.join(f'<tr><td class="nm">{ZONES[k][0]}</td><td>{GROUPS[(k-w-1)%5]}</td></tr>' for k in range(5))
-    return (f'<div class="card"><h3>🧹 Cleaning — this week ({mon.month}/{mon.day}–{sun.month}/{sun.day})</h3><table class="nowrap"><tbody>{t1}</tbody></table>'
-      f'<details><summary>Show next week ({nm.month}/{nm.day})</summary><table class="nowrap"><tbody>{t2}</tbody></table><div class="mut" style="margin-top:4px"><a href="https://claude.ai/artifact/SDrzApSmTQHCg9NvVd3Q9Z">Task checklists &amp; full schedule</a></div></details></div>')
+    rows=''.join(f'<tr><td class="nm"><b>{t}</b></td><td style="text-align:left">{who}<br><span class="mut">{task}</span></td></tr>' for t,who,task in CLEAN_TIERS)
+    return (f'<div class="card"><h3>🧹 Cleaning — every day</h3><table><tbody>{rows}</tbody></table>'
+      '</div>')
 def build(state,pub,out):
     S=state['store']; d=dt.date.fromisoformat(state['date'])
     DAY=d.day; DIM=calendar.monthrange(d.year,d.month)[1]; LEFT=DIM-DAY; TGT=state['target']; GOAL=math.ceil(TGT*1.25); ACT=S['rgu']; GAP=GOAL-ACT; PACE=ACT/DAY; SELL=35
