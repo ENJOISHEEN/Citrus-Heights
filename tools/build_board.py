@@ -94,7 +94,7 @@ CLEAN_TIERS=[
 def clean_html(pub):
     rows=''.join(f'<tr><td class="nm"><b>{t}</b></td><td style="text-align:left">{who}<br><span class="mut">{task}</span></td></tr>' for t,who,task in CLEAN_TIERS)
     return (f'<div class="card"><h3>🧹 Cleaning — every day</h3><table><tbody>{rows}</tbody></table>'
-      '</div>')
+      '<div style="margin-top:6px"><a href="https://claude.ai/artifact/23YtGSRELbJUPeHgzEnQ9F"><b>Log your cleaning →</b></a></div></div>')
 def build(state,pub,out):
     S=state['store']; d=dt.date.fromisoformat(state['date'])
     DAY=d.day; DIM=calendar.monthrange(d.year,d.month)[1]; LEFT=DIM-DAY; TGT=state['target']; GOAL=math.ceil(TGT*1.25); ACT=S['rgu']; GAP=GOAL-ACT; PACE=ACT/DAY; SELL=35
