@@ -194,54 +194,6 @@
    "acc": 689.81
   },
   {
-   "name": "Justin Cisneros",
-   "daily": 0,
-   "rgu": 24,
-   "int": 6,
-   "tv": 1,
-   "voice": 0,
-   "home": 0,
-   "mt": 17,
-   "mo": 15,
-   "sel": 6,
-   "plus": 11,
-   "leg": -2,
-   "wear": 0,
-   "acc": 159.96
-  },
-  {
-   "name": "Andrew Voong",
-   "daily": 0,
-   "rgu": 15,
-   "int": 3,
-   "tv": -2,
-   "voice": -2,
-   "home": 0,
-   "mt": 16,
-   "mo": 14,
-   "sel": 2,
-   "plus": 13,
-   "leg": -1,
-   "wear": 0,
-   "acc": 29.99
-  },
-  {
-   "name": "Ashton Wilson",
-   "daily": 0,
-   "rgu": 14,
-   "int": 6,
-   "tv": 2,
-   "voice": 0,
-   "home": 0,
-   "mt": 6,
-   "mo": 5,
-   "sel": 0,
-   "plus": 7,
-   "leg": -2,
-   "wear": 3,
-   "acc": 199.95
-  },
-  {
    "name": "Joe Burks",
    "daily": 0,
    "rgu": 12,
@@ -480,5 +432,10 @@
   ],
   "yoy": 77.9,
   "yoy_n": 172
- }
+ },
+ "former_reps": [
+  "Andrew Voong",
+  "Ashton Wilson",
+  "Justin Cisneros"
+ ]
 }

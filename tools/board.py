@@ -88,7 +88,7 @@ def update(sp,dump,npsf,ddate):
         if d:
             for k,i in (('rgu',6),('int',7),('tv',8),('voice',9),('home',10),('mt',11),('mo',12),('sel',13),('plus',14),('leg',15),('wear',18),('acc',19)): r[k]=round(r[k]+z(d[i]),2) if k=='acc' else int(r[k]+z(d[i]))
     for name,d in rep_daily.items():
-        if name not in seen:
+        if name not in seen and name not in st.get('former_reps',[]):
             nr=dict(name=name,daily=int(z(d[6])),**{k:(round(z(d[i]),2) if k=='acc' else int(z(d[i]))) for k,i in (('rgu',6),('int',7),('tv',8),('voice',9),('home',10),('mt',11),('mo',12),('sel',13),('plus',14),('leg',15),('wear',18),('acc',19))})
             st['reps'].append(nr); notes.append('NEW REP '+name+' (MTD starts at today)')
     mchg=mtd_refresh(st,sh)
@@ -128,6 +128,7 @@ def resync(sp,store_tsv,emp_tsv):
     reps={r['name']:r for r in st['reps']}
     for l in open(emp_tsv):
         c=l.rstrip('\r\n').split('\t')
+        if c[0] in st.get('former_reps',[]): continue
         if c[0] not in reps: ch.append('NEW REP '+c[0]); reps[c[0]]=dict(name=c[0],daily=0); st['reps'].append(reps[c[0]])
         r=reps[c[0]]
         for k,v in zip(RK,c[1:]):

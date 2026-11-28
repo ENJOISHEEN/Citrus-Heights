@@ -88,7 +88,7 @@ def bf_card(pub):
     return f'<div class="card"><h3>🖤 Black Friday deals — {_timing(BF_START,BF_END)}</h3><ul>{bullets}</ul>{details}</div>'
 CLEAN_TIERS=[
     ('Top','Albert, Brianna, De-Jon','Organize equipment · safe · BAPIs'),
-    ('Middle','Nancy, Kevin, Kenneth, Jayme, Justin, Andrew, Ashton','Trash · table tops · supply rack &amp; ordering'),
+    ('Middle','Nancy, Kevin, Kenneth, Jayme','Trash · table tops · supply rack &amp; ordering'),
     ('Bottom','Daisy, Josh, Joe','Vacuum sales floor (if you open) · mop back room · clean bathrooms'),
 ]
 def clean_html(pub):
