@@ -97,7 +97,7 @@ def clean_html(pub):
       '<div style="margin-top:6px"><a href="https://claude.ai/artifact/23YtGSRELbJUPeHgzEnQ9F"><b>Log your cleaning →</b></a></div></div>')
 def build(state,pub,out):
     S=state['store']; d=dt.date.fromisoformat(state['date'])
-    DAY=d.day; DIM=calendar.monthrange(d.year,d.month)[1]; LEFT=DIM-DAY; TGT=state['target']; GOAL=math.ceil(TGT*1.25); ACT=S['rgu']; GAP=GOAL-ACT; PACE=ACT/DAY; SELL=35
+    DAY=d.day; DIM=calendar.monthrange(d.year,d.month)[1]; LEFT=DIM-DAY; L=max(LEFT,1); LEFT_TXT=(f'{LEFT} days left' if LEFT else 'final day — month closed'); TGT=state['target']; GOAL=math.ceil(TGT*1.25); ACT=S['rgu']; GAP=GOAL-ACT; PACE=ACT/DAY; SELL=35
     DATE_LONG=d.strftime('%B ')+str(d.day)+', 2026'; DATE_MD=f'{d.month}/{d.day}'
     PLAN_HIST=' → '.join(str(x) for x in state['plan_history'])
     reps=state['reps']; n=len(reps)
@@ -106,7 +106,7 @@ def build(state,pub,out):
     SHARE=math.ceil((ACT+SELL*LEFT)/n)
     m=lambda x:f"${x:,.2f}"
     nps=state['nps']['59010'][1]
-    MO=S['mo']; PL=S['plus']; Mtot=MO/DAY*LEFT; Ptot=0.65*(MO+Mtot); RATE=(Ptot-PL)/Mtot*100
+    MO=S['mo']; PL=S['plus']; Mtot=MO/DAY*LEFT; Ptot=0.65*(MO+Mtot); RATE=((Ptot-PL)/Mtot*100 if Mtot else 65.0)
     ATT0=PL/MO*100; STAB=S['mt']-S['mo']
     TVN=max(0,4*n-S['tv']); TABN=max(0,8*n-STAB); WN=max(0,4*n-S['wear'])
     def fl(b): return ' class="bad"' if b else ''
@@ -131,12 +131,12 @@ def build(state,pub,out):
     rank=[x['c'] for x in mk_rows].index('59010')+1
     gp=""
     for nme,g,t,i,tv,v,h,mt,mo,se,pl,lg,w,acc,cm in R:
-        tab=mt-mo; need=(SHARE-g)/LEFT; pace=g/DAY
+        tab=mt-mo; need=(SHARE-g)/L; pace=g/DAY
         gp+=f'<tr><td class="nm">{nme}</td><td{fl(need>pace)}>{need:.1f} <span class="mut">(now {pace:.1f})</span></td><td>{max(0,4-tv)}</td><td>{max(0,8-tab)}</td><td>{max(0,4-w)}</td><td>${max(0,450-acc):,.0f}</td></tr>'
     cp=""
     for lab,dd in [(("Sun " if dt.date(d.year,d.month,x).weekday()==6 else ("Sat " if x==DIM else "Mon "))+f"{d.month}/{x}",x) for x in sorted({x for x in range(1,DIM+1) if dt.date(d.year,d.month,x).weekday()==6}|{DIM})]:
         if dd<=DAY: continue
-        f=(dd-DAY)/LEFT; mo_=MO+Mtot*f; pl_=PL+(Ptot-PL)*f; rg=ACT+round(SELL*LEFT*f)
+        f=(dd-DAY)/L; mo_=MO+Mtot*f; pl_=PL+(Ptot-PL)*f; rg=ACT+round(SELL*LEFT*f)
         cp+=f'<tr><td class="nm">{lab}</td><td>{rg} <span class="mut">({rg/GOAL*100:.0f}% of {GOAL})</span></td><td>{pl_/mo_*100:.0f}%</td><td>{S["tv"]+round(TVN*f)}</td><td>{STAB+round(TABN*f)}</td><td>{S["wear"]+round(WN*f)}</td></tr>'
     ystore=state.get('daily_store_rgu',0)
     mv=sorted([(r['daily'],r['name'].split()[0]) for r in reps if r.get('daily',0)>0],reverse=True)
@@ -211,7 +211,7 @@ def build(state,pub,out):
     @page{{size:11in 8.5in landscape;margin:.3in}}
     @media print{{body{{font-size:11px}} nav{{display:none}} .wrap{{max-width:none;padding:0}} .sec{{break-after:page;margin-top:0}} .sec:last-of-type{{break-after:auto}} table{{font-size:10.5px}} .tile .v{{font-size:20px}} th{{font-size:9px}} td{{padding:3px 6px}} summary{{display:none}} details:not([open]){{display:none}} #ops{{break-after:auto}} #nps{{break-after:page}} .card{{break-inside:avoid}}}}
     </style></head><body><div class="wrap">
-    <header><div><h1>Daily Huddle Board</h1><div class="s">Bridge Xfinity Store #59010 — Sunrise Plaza</div></div><div class="d">{DATE_LONG} (MTD {d.month}/1-{DATE_MD})<small>Day {DAY} of {DIM} · {LEFT} days left</small></div></header>
+    <header><div><h1>Daily Huddle Board</h1><div class="s">Bridge Xfinity Store #59010 — Sunrise Plaza</div></div><div class="d">{DATE_LONG} (MTD {d.month}/1-{DATE_MD})<small>Day {DAY} of {DIM} · {LEFT_TXT}</small></div></header>
     <div class="goalbar">🎯 GOAL: 125% OF PLAN = {GOAL} RGUs &nbsp;·&nbsp; we're at {ACT} &nbsp;·&nbsp; sell 35 a day to cover chargebacks &amp; refunds</div>
     <nav><a href="#ops">① Operations</a><a href="#nps">② NPS</a><a href="#results">③ Results</a><a href="#plan">④ Game Plan</a></nav>
 
@@ -238,7 +238,7 @@ def build(state,pub,out):
     <section class="sec" id="results"><div class="band"><span class="n">3</span><div><b>Results</b><span class="sub">Where we are after Day {DAY}</span></div></div>
     <div class="tiles">
     <div class="tile"><div class="l">RGUs MTD</div><div class="v">{ACT}</div><div class="x">{ACT/TGT*100:.1f}% of {TGT} plan</div></div>
-    <div class="tile"><div class="l">Goal (125%)</div><div class="v red">{GAP}</div><div class="x">to go · {GAP/LEFT:.1f}/day net</div></div>
+    <div class="tile"><div class="l">Goal (125%)</div><div class="v red">{GAP}</div><div class="x">{(f"to go · {GAP/L:.1f}/day net" if LEFT else "short at month close")}</div></div>
     <div class="tile"><div class="l">Pace</div><div class="v">{PACE:.1f}/day</div><div class="x">need 35 · +{SELL-PACE:.1f} more</div></div>
     <div class="tile"><div class="l">XM+ Attach</div><div class="v{' red' if ATT0<65 else ''}">{ATT0:.0f}%</div><div class="x">goal 65% · {S['plus']} Plus units</div></div></div>
     <div class="two"><div class="card green"><h3>🏆 Wins</h3><ul>{WINS}</ul></div>
@@ -250,9 +250,9 @@ def build(state,pub,out):
     <details open><summary>Show market table</summary><div class="tw"><table class="nowrap"><thead><tr><th>#</th><th>Store</th><th>RGUs / plan</th><th>Trend</th><th>Conv</th><th>TV</th><th>Tablets</th><th>Watches</th><th>XM+ attach</th><th>ACC</th><th>NPS</th></tr></thead><tbody>{mk}</tbody></table></div></details></div></section>
 
     <section class="sec" id="plan"><div class="band"><span class="n">4</span><div><b>Game Plan</b><span class="sub">What we do from here</span></div></div>
-    <div class="goalbox"><b class="t">🎯 Goal: {GOAL} RGUs (125% of the {TGT} plan)</b> — 100% doesn't pay.<br>We need <b>{GAP} more, {GAP/LEFT:.1f} a day net</b>. Chargebacks and refunds pull RGUs back out, so <b>sell 35 a day</b> ({SELL*7} a week) for about {SELL*LEFT+ACT-GOAL} RGUs of cushion. We're at {PACE:.1f} a day — that's <b>about {math.ceil((SELL-PACE)*7/11)} more RGUs per rep, per week.</b><div class="mut" style="margin-top:4px">The plan moves with traffic and chargebacks ({PLAN_HIST}), so this resets daily.</div></div>
+    <div class="goalbox"><b class="t">🎯 Goal: {GOAL} RGUs (125% of the {TGT} plan)</b> — 100% doesn't pay.<br>{(f"We need <b>{GAP} more, {GAP/L:.1f} a day net</b>." if LEFT else f"Month closed at <b>{ACT}, {GAP} short</b> of the 125% line.")} Chargebacks and refunds pull RGUs back out, so <b>sell 35 a day</b> ({SELL*7} a week) for about {SELL*LEFT+ACT-GOAL} RGUs of cushion. We're at {PACE:.1f} a day — that's <b>about {math.ceil((SELL-PACE)*7/11)} more RGUs per rep, per week.</b><div class="mut" style="margin-top:4px">The plan moves with traffic and chargebacks ({PLAN_HIST}), so this resets daily.</div></div>
     <div class="two"><div class="card"><h3>The play call — every interaction</h3><ul><li><b>Internet → ask for TV</b> (only {S['tv']/S['int']*100:.0f}% attach today)</li><li><b>Every mobile line → Plus first</b>, Select as the step-down</li><li><b>Every walk-in → Internet + tablet + XM</b></li><li><b>Every device → accessory + a watch</b> ($10 Smartwatch Data Plan)</li></ul></div>
-    <div class="card"><h3>This week, as a store</h3><ul><li><b>{SELL*7} RGUs</b> (35 a day)</li><li><b>~{RATE:.0f}% XM+ Attach</b> on every mobile-only sale</li><li><b>{round(TVN/LEFT*7)} TVs · {round(TABN/LEFT*7)} tablets · {round(WN/LEFT*7)} watches</b></li><li>Everyone: 75 RGUs · 4 TVs · 40 Plus · 65% attach · $450 ACC · 4 watches · 8 tablets · 90% NPS</li></ul></div></div>
+    <div class="card"><h3>This week, as a store</h3><ul><li><b>{SELL*7} RGUs</b> (35 a day)</li><li><b>~{RATE:.0f}% XM+ Attach</b> on every mobile-only sale</li><li><b>{round(TVN/L*7)} TVs · {round(TABN/L*7)} tablets · {round(WN/L*7)} watches</b></li><li>Everyone: 75 RGUs · 4 TVs · 40 Plus · 65% attach · $450 ACC · 4 watches · 8 tablets · 90% NPS</li></ul></div></div>
     <div class="tw"><table><thead><tr><th>Rep — what you still need</th><th>RGUs per day to {SHARE}</th><th>TVs to 4</th><th>Tablets to 8</th><th>Watches to 4</th><th>ACC to $450</th></tr></thead><tbody>{gp}</tbody></table></div>
     <div class="mut" style="margin-top:4px">{SHARE} RGUs = each rep's equal share of selling 35 a day. Red = needing more than your current pace.</div>
     <details open><summary>Show store checkpoints</summary><div class="tw"><table class="nowrap"><thead><tr><th>By end of</th><th>RGUs @ 35/day</th><th>XM+ attach</th><th>TVs</th><th>Tablets</th><th>Watches</th></tr></thead><tbody><tr class="me"><td class="nm">Today (Day {DAY})</td><td>{ACT}</td><td>{ATT0:.0f}%</td><td>{S['tv']}</td><td>{STAB}</td><td>{S['wear']}</td></tr>{cp}</tbody></table></div><div class="mut" style="margin-top:4px">Only the RGU line moves with the plan; the rest are the fixed individual minimums spread evenly.</div></details>
