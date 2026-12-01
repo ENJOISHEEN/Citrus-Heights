@@ -95,6 +95,57 @@ def clean_html(pub):
     rows=''.join(f'<tr><td class="nm"><b>{t}</b></td><td style="text-align:left">{who}<br><span class="mut">{task}</span></td></tr>' for t,who,task in CLEAN_TIERS)
     return (f'<div class="card"><h3>🧹 Cleaning — every day</h3><table><tbody>{rows}</tbody></table>'
       '<div style="margin-top:6px"><a href="https://claude.ai/artifact/23YtGSRELbJUPeHgzEnQ9F"><b>Log your cleaning →</b></a></div></div>')
+def recap_html(state,d,rank,nmk,nps):
+    """Last-day-of-month recap: store close-out + per-rep wins and focus areas for next month.
+    Uses only the month-to-date numbers already in state.json."""
+    S=state['store']; TGT=state['target']; ACT=S['rgu']; GOAL=math.ceil(TGT*1.25)
+    nxt=(d.replace(day=28)+dt.timedelta(days=4)).strftime('%B')
+    reps=[r for r in state['reps'] if r['rgu']>0]
+    first=lambda r:r['name'].split()[0]
+    att=lambda r:(r['plus']/r['mo']*100 if r['mo'] else None)
+    tab=lambda r:r['mt']-r['mo']
+    # store leaders (ties share the title)
+    def lead(key):
+        vals=[key(r) for r in reps if key(r) is not None]
+        top=max(vals) if vals else None
+        return {r['name'] for r in reps if top and key(r)==top}
+    L_RGU,L_INT,L_TV,L_TAB,L_ATT,L_ACC,L_W=(lead(k) for k in (lambda r:r['rgu'],lambda r:r['int'],lambda r:r['tv'],tab,lambda r:att(r) if r['mo']>=10 else None,lambda r:r['acc'],lambda r:r['wear']))
+    cards=''
+    for r in sorted(reps,key=lambda r:-r['rgu']):
+        a=att(r); w=[]; f=[]
+        if r['name'] in L_RGU: w.append(f"<b>{'Tied #1' if len(L_RGU)>1 else 'Store #1'} in RGUs</b> — {r['rgu']}")
+        elif r['rgu']>=75: w.append(f"<b>{r['rgu']} RGUs</b> — cleared the 75 target")
+        elif r['rgu']>=60: w.append(f"<b>{r['rgu']} RGUs</b> — over the 60 minimum")
+        if a is not None and r['mo']>=10 and r['name'] in L_ATT: w.append(f"<b>Store-best XM+ attach</b> — {a:.0f}% ({r['plus']} of {r['mo']})")
+        elif a is not None and a>=65: w.append(f"XM+ attach {a:.0f}% ({r['plus']} of {r['mo']})")
+        for s,lab,val in ((L_INT,'internet',r['int']),(L_TAB,'tablets',tab(r)),(L_TV,'TV',r['tv']),(L_ACC,'accessories',f"${r['acc']:,.0f}"),(L_W,'watches',r['wear'])):
+            if r['name'] in s: w.append(f"{'Tied #1' if len(s)>1 else 'Store #1'} in {lab} — {val}")
+        if r['tv']>=4 and r['name'] not in L_TV: w.append(f"{r['tv']} TVs — hit the 4 minimum")
+        if tab(r)>=8 and r['name'] not in L_TAB: w.append(f"{tab(r)} tablets — hit the 8 minimum")
+        if r['acc']>=450 and r['name'] not in L_ACC: w.append(f"${r['acc']:,.0f} accessories — over $450")
+        if not w: w.append(f"{r['rgu']} RGUs on the board this month")
+        if r['rgu']<60: f.append(f"<b>Get to 60+ RGUs</b> (closed at {r['rgu']}) — about 2 a day")
+        if a is not None and a<65: f.append(f"<b>XM+ attach to 65%</b> (was {a:.0f}%) — Plus first on every line")
+        if tab(r)<8: f.append(f"<b>Tablets: 8+</b> (had {tab(r)}) — pitch the $90 Internet + tablet bundle")
+        if r['tv']<4: f.append(f"<b>TV: 4+</b> (had {r['tv']}) — ask for TV on every Internet sale")
+        if r['wear']<4: f.append(f"<b>Watches: 4+</b> (had {r['wear']})")
+        if r['acc']<450: f.append(f"<b>Accessories: $450+</b> (had ${r['acc']:,.0f})")
+        if not f: f.append(f"Keep the standard — aim for 75+ RGUs again")
+        cards+=(f'<div class="card"><h3>{r["name"]} · {r["rgu"]} RGUs</h3>'
+                f'<div style="color:var(--g);font-weight:700;font-size:12px;text-transform:uppercase">🏆 Wins</div><ul>'+''.join(f'<li>{x}</li>' for x in w[:3])+'</ul>'
+                f'<div style="color:var(--r);font-weight:700;font-size:12px;text-transform:uppercase;margin-top:6px">🎯 {nxt} focus</div><ul>'+''.join(f'<li>{x}</li>' for x in f[:2])+'</ul></div>')
+    STAB=S['mt']-S['mo']; ATT=S['plus']/S['mo']*100 if S['mo'] else 0
+    store=(f'<div class="tiles">'
+      f'<div class="tile"><div class="l">Final RGUs</div><div class="v">{ACT}</div><div class="x">{ACT/TGT*100:.1f}% of {TGT} plan</div></div>'
+      f'<div class="tile"><div class="l">125% line</div><div class="v{" red" if ACT<GOAL else ""}">{GOAL}</div><div class="x">{("closed "+str(GOAL-ACT)+" short") if ACT<GOAL else "made it"}</div></div>'
+      f'<div class="tile"><div class="l">Market rank</div><div class="v">#{rank}</div><div class="x">of {nmk} stores</div></div>'
+      f'<div class="tile"><div class="l">XM+ attach</div><div class="v{" red" if ATT<65 else ""}">{ATT:.0f}%</div><div class="x">goal 65%</div></div></div>'
+      f'<div class="card green" style="margin-bottom:10px"><h3>🏆 {d.strftime("%B")} as a store</h3><ul>'
+      f'<li><b>{ACT} RGUs</b> · {S["int"]} Internet · {S["tv"]} TV · {STAB} tablets · {S["wear"]} watches · ${S["acc"]:,.2f} accessories</li>'
+      f'<li><b>NPS {nps:.1f}</b> on {state["nps"]["59010"][0]} responses</li></ul></div>')
+    return (f'<section class="sec" id="recap"><div class="band"><span class="n">★</span><div><b>{d.strftime("%B")} Recap</b><span class="sub">Month closed — wins and what each of us takes into {nxt}</span></div></div>'
+      f'{store}<div class="grid">{cards}</div>'
+      f'<div class="mut" style="margin-top:6px">Standards: 60 RGUs minimum (75 target) · 65% XM+ attach · 4 TVs · 8 tablets · 4 watches · $450 accessories.</div></section>')
 def build(state,pub,out):
     S=state['store']; d=dt.date.fromisoformat(state['date'])
     DAY=d.day; DIM=calendar.monthrange(d.year,d.month)[1]; LEFT=DIM-DAY; L=max(LEFT,1); LEFT_TXT=(f'{LEFT} days left' if LEFT else 'final day — month closed'); TGT=state['target']; GOAL=math.ceil(TGT*1.25); ACT=S['rgu']; GAP=GOAL-ACT; PACE=ACT/DAY; SELL=35
@@ -166,6 +217,15 @@ def build(state,pub,out):
     NPS_SCORE=nps
     NPS_TEXT='<b>'+('Still under our 90 goal.' if nps<90 else 'At goal — keep it there.')+f'</b> {state["nps"]["59010"][0]} responses this month. <b>Ask every customer for the survey</b> and set the expectation of a 9–10 experience before they leave. <br><a href="nps/"><b>Open the NPS Focus page →</b></a>'
     CLEAN=clean_html(pub)
+    GAMEPLAN=(f'''<section class="sec" id="plan"><div class="band"><span class="n">4</span><div><b>Game Plan</b><span class="sub">What we do from here</span></div></div>
+    <div class="goalbox"><b class="t">🎯 Goal: {GOAL} RGUs (125% of the {TGT} plan)</b> — 100% doesn't pay.<br>{(f"We need <b>{GAP} more, {GAP/L:.1f} a day net</b>." if LEFT else f"Month closed at <b>{ACT}, {GAP} short</b> of the 125% line.")} Chargebacks and refunds pull RGUs back out, so <b>sell 35 a day</b> ({SELL*7} a week) for about {SELL*LEFT+ACT-GOAL} RGUs of cushion. We're at {PACE:.1f} a day — that's <b>about {math.ceil((SELL-PACE)*7/11)} more RGUs per rep, per week.</b><div class="mut" style="margin-top:4px">The plan moves with traffic and chargebacks ({PLAN_HIST}), so this resets daily.</div></div>
+    <div class="two"><div class="card"><h3>The play call — every interaction</h3><ul><li><b>Internet → ask for TV</b> (only {S['tv']/S['int']*100:.0f}% attach today)</li><li><b>Every mobile line → Plus first</b>, Select as the step-down</li><li><b>Every walk-in → Internet + tablet + XM</b></li><li><b>Every device → accessory + a watch</b> ($10 Smartwatch Data Plan)</li></ul></div>
+    <div class="card"><h3>This week, as a store</h3><ul><li><b>{SELL*7} RGUs</b> (35 a day)</li><li><b>~{RATE:.0f}% XM+ Attach</b> on every mobile-only sale</li><li><b>{round(TVN/L*7)} TVs · {round(TABN/L*7)} tablets · {round(WN/L*7)} watches</b></li><li>Everyone: 75 RGUs · 4 TVs · 40 Plus · 65% attach · $450 ACC · 4 watches · 8 tablets · 90% NPS</li></ul></div></div>
+    <div class="tw"><table><thead><tr><th>Rep — what you still need</th><th>RGUs per day to {SHARE}</th><th>TVs to 4</th><th>Tablets to 8</th><th>Watches to 4</th><th>ACC to $450</th></tr></thead><tbody>{gp}</tbody></table></div>
+    <div class="mut" style="margin-top:4px">{SHARE} RGUs = each rep's equal share of selling 35 a day. Red = needing more than your current pace.</div>
+    <details open><summary>Show store checkpoints</summary><div class="tw"><table class="nowrap"><thead><tr><th>By end of</th><th>RGUs @ 35/day</th><th>XM+ attach</th><th>TVs</th><th>Tablets</th><th>Watches</th></tr></thead><tbody><tr class="me"><td class="nm">Today (Day {DAY})</td><td>{ACT}</td><td>{ATT0:.0f}%</td><td>{S['tv']}</td><td>{STAB}</td><td>{S['wear']}</td></tr>{cp}</tbody></table></div><div class="mut" style="margin-top:4px">Only the RGU line moves with the plan; the rest are the fixed individual minimums spread evenly.</div></details>
+    <details><summary>Show TV tiers (NFL/CFB)</summary><div class="tw"><table><thead><tr><th>Tier</th><th>$/mo</th><th>Key channels</th></tr></thead><tbody><tr><td class="nm">TV Core</td><td>$65</td><td>ABC, CBS, FOX, NBC</td></tr><tr><td class="nm">Sports &amp; News</td><td>$90</td><td>+ESPN/2, FS1/2, conf. networks (in-state), Peacock Premium</td></tr><tr><td class="nm">World Soccer Ticket</td><td>$95</td><td>+Deportes channels, X1 Box</td></tr><tr><td class="nm">TV Premium</td><td>$135</td><td>+NFL Network, ESPNU, ESPNEWS, conf. networks (out-of-state)</td></tr><tr><td class="nm">+ More Sports/Ent</td><td>$9.99</td><td>BTN (out-of-state), NFL RedZone</td></tr></tbody></table></div></details></section>''' if LEFT else '')
+    RECAP=recap_html(state,d,rank,len(mk_rows),nps) if LEFT==0 else ''
     BF_CARD=bf_card(pub)
     html=f'''<!DOCTYPE html>
     <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -212,8 +272,9 @@ def build(state,pub,out):
     @media print{{body{{font-size:11px}} nav{{display:none}} .wrap{{max-width:none;padding:0}} .sec{{break-after:page;margin-top:0}} .sec:last-of-type{{break-after:auto}} table{{font-size:10.5px}} .tile .v{{font-size:20px}} th{{font-size:9px}} td{{padding:3px 6px}} summary{{display:none}} details:not([open]){{display:none}} #ops{{break-after:auto}} #nps{{break-after:page}} .card{{break-inside:avoid}}}}
     </style></head><body><div class="wrap">
     <header><div><h1>Daily Huddle Board</h1><div class="s">Bridge Xfinity Store #59010 — Sunrise Plaza</div></div><div class="d">{DATE_LONG} (MTD {d.month}/1-{DATE_MD})<small>Day {DAY} of {DIM} · {LEFT_TXT}</small></div></header>
-    <div class="goalbar">🎯 GOAL: 125% OF PLAN = {GOAL} RGUs &nbsp;·&nbsp; we're at {ACT} &nbsp;·&nbsp; sell 35 a day to cover chargebacks &amp; refunds</div>
-    <nav><a href="#ops">① Operations</a><a href="#nps">② NPS</a><a href="#results">③ Results</a><a href="#plan">④ Game Plan</a></nav>
+    {(f'<div class="goalbar">🎯 GOAL: 125% OF PLAN = {GOAL} RGUs &nbsp;·&nbsp; we\'re at {ACT} &nbsp;·&nbsp; sell 35 a day to cover chargebacks &amp; refunds</div>' if LEFT else f'<div class="goalbar">📅 {d.strftime("%B").upper()} IS CLOSED: {ACT} RGUs &nbsp;·&nbsp; {ACT/TGT*100:.1f}% of plan &nbsp;·&nbsp; recap below</div>')}
+    <nav>{'' if LEFT else '<a href="#recap">★ Recap</a>'}<a href="#ops">① Operations</a><a href="#nps">② NPS</a><a href="#results">③ Results</a>{'<a href="#plan">④ Game Plan</a>' if LEFT else ''}</nav>
+    {RECAP}
 
     <section class="sec" id="ops"><div class="band"><span class="n">1</span><div><b>Operations &amp; Updates</b><span class="sub">Start here</span></div></div>
     <div class="grid">
@@ -249,14 +310,7 @@ def build(state,pub,out):
     {MKT_SENT}
     <details open><summary>Show market table</summary><div class="tw"><table class="nowrap"><thead><tr><th>#</th><th>Store</th><th>RGUs / plan</th><th>Trend</th><th>Conv</th><th>TV</th><th>Tablets</th><th>Watches</th><th>XM+ attach</th><th>ACC</th><th>NPS</th></tr></thead><tbody>{mk}</tbody></table></div></details></div></section>
 
-    <section class="sec" id="plan"><div class="band"><span class="n">4</span><div><b>Game Plan</b><span class="sub">What we do from here</span></div></div>
-    <div class="goalbox"><b class="t">🎯 Goal: {GOAL} RGUs (125% of the {TGT} plan)</b> — 100% doesn't pay.<br>{(f"We need <b>{GAP} more, {GAP/L:.1f} a day net</b>." if LEFT else f"Month closed at <b>{ACT}, {GAP} short</b> of the 125% line.")} Chargebacks and refunds pull RGUs back out, so <b>sell 35 a day</b> ({SELL*7} a week) for about {SELL*LEFT+ACT-GOAL} RGUs of cushion. We're at {PACE:.1f} a day — that's <b>about {math.ceil((SELL-PACE)*7/11)} more RGUs per rep, per week.</b><div class="mut" style="margin-top:4px">The plan moves with traffic and chargebacks ({PLAN_HIST}), so this resets daily.</div></div>
-    <div class="two"><div class="card"><h3>The play call — every interaction</h3><ul><li><b>Internet → ask for TV</b> (only {S['tv']/S['int']*100:.0f}% attach today)</li><li><b>Every mobile line → Plus first</b>, Select as the step-down</li><li><b>Every walk-in → Internet + tablet + XM</b></li><li><b>Every device → accessory + a watch</b> ($10 Smartwatch Data Plan)</li></ul></div>
-    <div class="card"><h3>This week, as a store</h3><ul><li><b>{SELL*7} RGUs</b> (35 a day)</li><li><b>~{RATE:.0f}% XM+ Attach</b> on every mobile-only sale</li><li><b>{round(TVN/L*7)} TVs · {round(TABN/L*7)} tablets · {round(WN/L*7)} watches</b></li><li>Everyone: 75 RGUs · 4 TVs · 40 Plus · 65% attach · $450 ACC · 4 watches · 8 tablets · 90% NPS</li></ul></div></div>
-    <div class="tw"><table><thead><tr><th>Rep — what you still need</th><th>RGUs per day to {SHARE}</th><th>TVs to 4</th><th>Tablets to 8</th><th>Watches to 4</th><th>ACC to $450</th></tr></thead><tbody>{gp}</tbody></table></div>
-    <div class="mut" style="margin-top:4px">{SHARE} RGUs = each rep's equal share of selling 35 a day. Red = needing more than your current pace.</div>
-    <details open><summary>Show store checkpoints</summary><div class="tw"><table class="nowrap"><thead><tr><th>By end of</th><th>RGUs @ 35/day</th><th>XM+ attach</th><th>TVs</th><th>Tablets</th><th>Watches</th></tr></thead><tbody><tr class="me"><td class="nm">Today (Day {DAY})</td><td>{ACT}</td><td>{ATT0:.0f}%</td><td>{S['tv']}</td><td>{STAB}</td><td>{S['wear']}</td></tr>{cp}</tbody></table></div><div class="mut" style="margin-top:4px">Only the RGU line moves with the plan; the rest are the fixed individual minimums spread evenly.</div></details>
-    <details><summary>Show TV tiers (NFL/CFB)</summary><div class="tw"><table><thead><tr><th>Tier</th><th>$/mo</th><th>Key channels</th></tr></thead><tbody><tr><td class="nm">TV Core</td><td>$65</td><td>ABC, CBS, FOX, NBC</td></tr><tr><td class="nm">Sports &amp; News</td><td>$90</td><td>+ESPN/2, FS1/2, conf. networks (in-state), Peacock Premium</td></tr><tr><td class="nm">World Soccer Ticket</td><td>$95</td><td>+Deportes channels, X1 Box</td></tr><tr><td class="nm">TV Premium</td><td>$135</td><td>+NFL Network, ESPNU, ESPNEWS, conf. networks (out-of-state)</td></tr><tr><td class="nm">+ More Sports/Ent</td><td>$9.99</td><td>BTN (out-of-state), NFL RedZone</td></tr></tbody></table></div></details></section>
+    {GAMEPLAN}
     <div class="foot">XM+ Attach = Plus ÷ Mobile Only · XM+ earned = Plus × $40 · Tablets = Mobile &amp; Tablet − Mobile Only</div>
     </div>
     </body></html>'''
