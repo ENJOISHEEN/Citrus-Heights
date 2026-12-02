@@ -74,9 +74,9 @@ def _live(s,e,pub):
 def ripple_card(pub):
     X='<span style="color:var(--r)">✗</span>'
     tiers=[('1.2/2 Gig','$50','$200'),('1 Gig','$35','$200'),('500 Mbps','$25','$100')]
-    rows=''.join(f'<tr><td class="nm">{t}</td><td><b>{f5}</b></td><td><b>{pc}</b></td><td>{X}</td></tr>' for t,f5,pc in tiers)
+    rows=''.join(f'<tr><td class="nm">{t}</td><td><b>{f5}/mo</b></td><td><b>{pc}</b></td><td>{X}</td></tr>' for t,f5,pc in tiers)
     when=''.join(f'<span style="display:inline-block;margin:0 10px 4px 0"><b>{n}</b> {_timing(s,e)}{_live(s,e,pub)}</span>' for n,s,e in RIP_INT)
-    table=(f'<div style="margin:2px 0 6px">{when}</div><div class="tw"><table><thead><tr><th>Speed tier</th><th>5-year deal<br><span style="font-weight:400;text-transform:none">all 3 deals</span></th><th>Prepaid card<br><span style="font-weight:400;text-transform:none">Acq &amp; Winback</span></th><th>Prepaid card<br><span style="font-weight:400;text-transform:none">Retention</span></th></tr></thead><tbody>{rows}</tbody></table></div>')
+    table=(f'<div style="margin:2px 0 6px">{when}</div><div class="tw"><table><thead><tr><th>Speed tier</th><th>5-year price<br><span style="font-weight:400;text-transform:none">per month · all 3 deals</span></th><th>Visa prepaid card<br><span style="font-weight:400;text-transform:none">Acq &amp; Winback</span></th><th>Visa prepaid card<br><span style="font-weight:400;text-transform:none">Retention</span></th></tr></thead><tbody>{rows}</tbody></table></div>')
     internet=(
       '<ul style="margin:6px 0 0">'
       '<li><b>1-year deals do not qualify</b> (5-year deal only) · Peacock Premium $0 x 2 years (1 Gig+ required) · Xfinity gateway &amp; unlimited data included · Free Pro Install · access to Ripple Response XM deals</li>'
@@ -88,8 +88,17 @@ def ripple_card(pub):
       '<b>50% off Apple iPad (A16) — $300 off</b> · Ripple zips only<ol style="margin:4px 0 0;padding-left:18px"><li>Member redeems the membership benefit for their unique coupon code <b>before purchase</b></li><li>Enter the code on the <b>Product Display Page</b>, then add the eligible iPad to cart</li><li>Activate a new tablet line within 30 days of purchase</li></ol><div class="mut">Required: 36-month device payment plan (DPP)</div></div>'
       f'<div class="card"><h3>⌚ Ripple Mobile — Platinum only · {_timing(RIP_MOB_START,RIP_MOB_END)}{_live(RIP_MOB_START,RIP_MOB_END,pub)}</h3>'
       '<b>$300 off select smartwatches</b> · Ripple zips only<ol style="margin:4px 0 0;padding-left:18px"><li>Member redeems the membership benefit for their unique coupon code <b>before purchase</b></li><li>Enter the code in the <b>XM buy flow</b> at checkout</li><li>Activate a new smartwatch line within 30 days of purchase</li></ol><div class="mut">Required: 36-month device payment plan (DPP)</div></div></div>')
+    play=('<div style="background:#6E2C91;color:#fff;border-radius:8px;padding:10px 14px;margin:6px 0 10px">'
+      '<div style="font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.3px">🔥 Play call — Ripple 5-year internet</div>'
+      '<div style="font-size:15px;margin:4px 0 6px"><b>Say it with energy:</b> “This is the <b>cheapest high-speed internet Xfinity has EVER offered.</b> 500 Mbps for <b>$25 a month for 5 years</b> — that is cheaper than our 300 Mbps as a new customer ($45)!”</div>'
+      '<ol style="margin:0;padding-left:20px">'
+      '<li><b>Bundle a tablet with XM+ (Plus) to qualify for the 5-year Ripple price:</b> 500 Mbps <b>$25</b> · 1 Gig <b>$35</b> · 1.2/2 Gig <b>$50</b> a month, locked for 5 years.</li>'
+      '<li><b>Sweeten it with the Visa prepaid card:</b> <b>$200</b> on 1 Gig and 1.2/2 Gig, <b>$100</b> on 500 Mbps (Acquisition &amp; Winback; none on Retention). Plus Peacock Premium $0 x 2 years on 1 Gig+.</li>'
+      '<li><b>Make them feel the savings:</b> vs the regular 5-year price that is <b>$25/mo less on 500 Mbps and 1 Gig, $35/mo less on 1.2/2 Gig</b> — <b>$1,500 to $2,100 less over the 5 years</b>, plus the Visa card.</li>'
+      '<li><b>No tablet + XM+ bundle? Default to the regular 5-year Gig price ($60).</b></li></ol>'
+      '<div style="font-size:12px;opacity:.9;margin-top:6px">Ripple zip codes only · Acquisition &amp; Winback from 12/2 · Retention from 12/9 · If you see it, sell it!</div></div>')
     return ('<div class="card hl" style="grid-column:1/-1"><h3>🌊 Ripple Response — WiFi (Internet) deals · <span style="color:#C026D3;text-transform:none">If you see it, sell it!</span></h3>'
-            f'{table}{internet}{mob}</div>')
+            f'{play}{table}{internet}{mob}</div>')
 def bf_card(pub):
     allrows=[(c,*r) for c,rows in (('TIPs (trade-in)',TIPS),('No trade-in',NOTRADE),('Upgrade anytime',ANYTIME),('Tablets &amp; watches',TABLETS+WATCH)) for r in rows]
     live=lambda s,e: s is not None and s<=pub<=e
@@ -252,7 +261,7 @@ def build(state,pub,out):
          f'<li><b>XM+ Attach {ATT0:.0f}%</b> — goal 65%'+(' · above 65%: '+', '.join(above) if above else '')+'</li>']
     behind=[f"{r['name'].split()[0]} ({r['rgu']})" for r in reps if r['rgu']*TF<60]
     foc.insert(0,'<li><b>California ask: 60 RGUs this month is the minimum</b> to stay on the team (60 is the floor, not max pay)'+(' · behind the 60 pace: '+', '.join(behind) if behind else ' · everyone is on pace')+'</li>')
-    foc.append('<li><b>Push tablets — PLAY CALL:</b> GIG Speed 5-year $60.00 + tablet $29 = <b>$90/mo bundle</b>. Better than Every Day Pricing · 5-year deal · after 3 years the price drops to $60 for the last 2 years</li>')
+    foc.append('<li><b>PLAY CALL — Ripple 5-year internet:</b> the cheapest high-speed internet Xfinity has ever offered (500 Mbps $25 · 1 Gig $35 · 1.2/2 Gig $50 a month for 5 years). <b>Bundle a tablet + XM+ to qualify</b>, sweeten with the <b>Visa prepaid card</b> ($200 Gig and up, $100 on 500 Mbps). No bundle → regular 5-year Gig $60.</li>')
     extra=[]
     if flat: extra.append('flat yesterday: '+', '.join(flat))
     if tv0: extra.append('0 TVs: '+', '.join(tv0))
@@ -267,7 +276,7 @@ def build(state,pub,out):
     CLEAN=clean_html(pub)
     GAMEPLAN=(f'''<section class="sec" id="plan"><div class="band"><span class="n">4</span><div><b>Game Plan</b><span class="sub">What we do from here</span></div></div>
     <div class="goalbox"><b class="t">🎯 Goal: {GOAL} RGUs (125% of the {TGT} plan)</b> — 100% doesn't pay.<br>{(f"We need <b>{GAP} more, {GAP/L:.1f} a day net</b>." if LEFT else f"Month closed at <b>{ACT}, {GAP} short</b> of the 125% line.")} Chargebacks and refunds pull RGUs back out, so <b>sell 35 a day</b> ({SELL*7} a week) for about {SELL*LEFT+ACT-GOAL} RGUs of cushion. We're at {PACE:.1f} a day — that's <b>about {math.ceil((SELL-PACE)*7/11)} more RGUs per rep, per week.</b><div class="mut" style="margin-top:4px">The plan moves with traffic and chargebacks ({PLAN_HIST}), so this resets daily.</div></div>
-    <div class="two"><div class="card"><h3>The play call — every interaction</h3><ul><li><b>Internet → ask for TV</b> (only {S['tv']/S['int']*100:.0f}% attach today)</li><li><b>Every mobile line → Plus first</b>, Select as the step-down</li><li><b>Every walk-in → Internet + tablet + XM</b></li><li><b>Every device → accessory + a watch</b> ($10 Smartwatch Data Plan)</li></ul></div>
+    <div class="two"><div class="card"><h3>The play call — every interaction</h3><ul><li><b>Ripple zip? Sell the excitement:</b> cheapest high-speed internet Xfinity has ever offered — <b>bundle a tablet + XM+</b> for the 5-year Ripple price (500 Mbps $25 · 1 Gig $35 · 1.2/2 Gig $50), add the <b>Visa prepaid card</b>. No bundle → regular 5-year Gig $60.</li><li><b>Internet → ask for TV</b> (only {S['tv']/S['int']*100:.0f}% attach today)</li><li><b>Every mobile line → Plus first</b>, Select as the step-down</li><li><b>Every walk-in → Internet + tablet + XM</b></li><li><b>Every device → accessory + a watch</b> ($10 Smartwatch Data Plan)</li></ul></div>
     <div class="card"><h3>This week, as a store</h3><ul><li><b>{SELL*7} RGUs</b> (35 a day)</li><li><b>~{RATE:.0f}% XM+ Attach</b> on every mobile-only sale</li><li><b>{round(TVN/L*7)} TVs · {round(TABN/L*7)} tablets · {round(WN/L*7)} watches</b></li><li>Everyone: 75 RGUs · 4 TVs · 40 Plus · 65% attach · $450 ACC · 4 watches · 8 tablets · 90% NPS</li></ul></div></div>
     <div class="tw"><table><thead><tr><th>Rep — what you still need</th><th>RGUs per day to {SHARE}</th><th>TVs to 4</th><th>Tablets to 8</th><th>Watches to 4</th><th>ACC to $450</th></tr></thead><tbody>{gp}</tbody></table></div>
     <div class="mut" style="margin-top:4px">{SHARE} RGUs = each rep's equal share of selling 35 a day. Red = needing more than your current pace.</div>
