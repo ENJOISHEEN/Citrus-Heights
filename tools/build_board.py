@@ -174,6 +174,26 @@ def recap_html(state,d,rank,nmk,nps):
     return (f'<section class="sec" id="recap"><div class="band"><span class="n">★</span><div><b>{d.strftime("%B")} Recap</b><span class="sub">Month closed — wins and what each of us takes into {nxt}</span></div></div>'
       f'{store}<div class="grid">{cards}</div>'
       f'<div class="mut" style="margin-top:6px">Standards: 60 RGUs minimum (75 target) · 65% XM+ attach · 4 TVs · 8 tablets · 4 watches · $450 accessories.</div></section>')
+import os
+RECAP_FILE=os.path.join(os.path.dirname(os.path.abspath(__file__)),'last_recap.json')
+def recap_block(state,d,LEFT,rank,nmk,nps):
+    """Month-end recap. Open on its first build (last day of the month); every build after that —
+    for the rest of the following month — keeps it as a collapsed 'tap to open' reference."""
+    key=d.strftime('%Y-%m'); saved=None
+    try: saved=json.load(open(RECAP_FILE))
+    except Exception: pass
+    first=False
+    if LEFT==0:
+        full=recap_html(state,d,rank,nmk,nps)
+        first=not(saved and saved.get('key')==key)
+        saved=dict(key=key,month=d.strftime('%B'),nxt=(d.replace(day=28)+dt.timedelta(days=4)).strftime('%B'),html=full)
+        json.dump(saved,open(RECAP_FILE,'w'))
+    if not saved: return ''
+    if first: return saved['html']
+    inner=saved['html'].replace('<section class="sec" id="recap">','<div>',1)
+    inner=inner[:inner.rindex('</section>')]+'</div>'
+    return (f'<section class="sec" id="recap" style="margin-top:10px"><div class="card"><details><summary>★ {saved["month"]} recap &amp; {saved["nxt"]} focus items — tap to open</summary>'
+            f'{inner}</details></div></section>')
 def build(state,pub,out):
     S=state['store']; d=dt.date.fromisoformat(state['date'])
     DAY=d.day; DIM=calendar.monthrange(d.year,d.month)[1]; LEFT=DIM-DAY; L=max(LEFT,1); LEFT_TXT=(f'{LEFT} days left' if LEFT else 'final day — month closed'); TGT=state['target']; GOAL=math.ceil(TGT*1.25); ACT=S['rgu']; GAP=GOAL-ACT; PACE=ACT/DAY; SELL=35
@@ -253,7 +273,7 @@ def build(state,pub,out):
     <div class="mut" style="margin-top:4px">{SHARE} RGUs = each rep's equal share of selling 35 a day. Red = needing more than your current pace.</div>
     <details open><summary>Show store checkpoints</summary><div class="tw"><table class="nowrap"><thead><tr><th>By end of</th><th>RGUs @ 35/day</th><th>XM+ attach</th><th>TVs</th><th>Tablets</th><th>Watches</th></tr></thead><tbody><tr class="me"><td class="nm">Today (Day {DAY})</td><td>{ACT}</td><td>{ATT0:.0f}%</td><td>{S['tv']}</td><td>{STAB}</td><td>{S['wear']}</td></tr>{cp}</tbody></table></div><div class="mut" style="margin-top:4px">Only the RGU line moves with the plan; the rest are the fixed individual minimums spread evenly.</div></details>
     <details><summary>Show TV tiers (NFL/CFB)</summary><div class="tw"><table><thead><tr><th>Tier</th><th>$/mo</th><th>Key channels</th></tr></thead><tbody><tr><td class="nm">TV Core</td><td>$65</td><td>ABC, CBS, FOX, NBC</td></tr><tr><td class="nm">Sports &amp; News</td><td>$90</td><td>+ESPN/2, FS1/2, conf. networks (in-state), Peacock Premium</td></tr><tr><td class="nm">World Soccer Ticket</td><td>$95</td><td>+Deportes channels, X1 Box</td></tr><tr><td class="nm">TV Premium</td><td>$135</td><td>+NFL Network, ESPNU, ESPNEWS, conf. networks (out-of-state)</td></tr><tr><td class="nm">+ More Sports/Ent</td><td>$9.99</td><td>BTN (out-of-state), NFL RedZone</td></tr></tbody></table></div></details></section>''' if LEFT else '')
-    RECAP=recap_html(state,d,rank,len(mk_rows),nps) if LEFT==0 else ''
+    RECAP=recap_block(state,d,LEFT,rank,len(mk_rows),nps)
     BF_CARD=ripple_card(pub)+bf_card(pub)
     html=f'''<!DOCTYPE html>
     <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -301,8 +321,8 @@ def build(state,pub,out):
     @media print{{body{{font-size:11px}} nav{{display:none}} .wrap{{max-width:none;padding:0}} .sec{{break-after:page;margin-top:0}} .sec:last-of-type{{break-after:auto}} table{{font-size:10.5px}} .tile .v{{font-size:20px}} th{{font-size:9px}} td{{padding:3px 6px}} summary{{display:none}} details:not([open]){{display:none}} #ops{{break-after:auto}} #nps{{break-after:page}} .card{{break-inside:avoid}}}}
     </style></head><body><div class="wrap">
     <header><div><h1>Daily Huddle Board</h1><div class="s">Bridge Xfinity Store #59010 — Sunrise Plaza</div></div><div class="d">{DATE_LONG} (MTD {d.month}/1-{DATE_MD})<small>Day {DAY} of {DIM} · {LEFT_TXT}</small></div></header>
-    {(f'<div class="goalbar">🎯 GOAL: 125% OF PLAN = {GOAL} RGUs &nbsp;·&nbsp; we\'re at {ACT} &nbsp;·&nbsp; sell 35 a day to cover chargebacks &amp; refunds</div>' if LEFT else f'<div class="goalbar">📅 {d.strftime("%B").upper()} IS CLOSED: {ACT} RGUs &nbsp;·&nbsp; {ACT/TGT*100:.1f}% of plan &nbsp;·&nbsp; recap below</div>')}
-    <nav>{'' if LEFT else '<a href="#recap">★ Recap</a>'}<a href="#ops">① Operations</a><a href="#nps">② NPS</a><a href="#results">③ Results</a>{'<a href="#plan">④ Game Plan</a>' if LEFT else ''}</nav>
+    {(f'<div class="goalbar">🎯 GOAL: 125% OF PLAN = {GOAL} RGUs &nbsp;·&nbsp; we\'re at {ACT} &nbsp;·&nbsp; sell 35 a day to cover chargebacks &amp; refunds</div>' if LEFT else f'<div class="goalbar">📅 {d.strftime("%B").upper()} IS CLOSED: {ACT} RGUs &nbsp;·&nbsp; {ACT/TGT*100:.1f}% of plan &nbsp;·&nbsp; tap ★ Recap to review</div>')}
+    <nav>{'<a href="#recap">★ Recap</a>' if RECAP else ''}<a href="#ops">① Operations</a><a href="#nps">② NPS</a><a href="#results">③ Results</a>{'<a href="#plan">④ Game Plan</a>' if LEFT else ''}</nav>
     {RECAP}
 
     <section class="sec" id="ops"><div class="band"><span class="n">1</span><div><b>Operations &amp; Updates</b><span class="sub">Start here</span></div></div>
