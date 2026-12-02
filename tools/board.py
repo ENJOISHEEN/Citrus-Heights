@@ -67,6 +67,15 @@ def update(sp,dump,npsf,ddate):
     if dt.date.fromisoformat(st['date'])>=new: sys.exit(f"state already at {st['date']}; refusing to double-count {ddate}")
     if (new-dt.date.fromisoformat(st['date'])).days!=1: sys.exit(f"gap: state {st['date']} -> {ddate}; re-sync from a full file first")
     sh=parse_dump(open(dump).read())
+    rollover=new.month!=dt.date.fromisoformat(st['date']).month
+    if rollover:  # first data day of a new month: month-to-date starts over from zero
+        keys=['rgu','int','tv','voice','home','mt','mo','sel','plus','leg','wear','acc','traffic']
+        for mk in st['market'].values():
+            for k in keys: mk[k]=0
+        for r in st['reps']:
+            for k in keys: r[k]=0
+            r['daily']=0
+        st['store']={**st['store'],**{k:0 for k in keys}}
     rep_daily={}; sdaily={}
     for r in sh['Employee-Daily']:
         if len(r)>19 and r[3] and f'[{STORE}]' in str(r[3]): rep_daily[r[1]]=r
@@ -91,7 +100,11 @@ def update(sp,dump,npsf,ddate):
         if name not in seen and name not in st.get('former_reps',[]):
             nr=dict(name=name,daily=int(z(d[6])),**{k:(round(z(d[i]),2) if k=='acc' else int(z(d[i]))) for k,i in (('rgu',6),('int',7),('tv',8),('voice',9),('home',10),('mt',11),('mo',12),('sel',13),('plus',14),('leg',15),('wear',18),('acc',19))})
             st['reps'].append(nr); notes.append('NEW REP '+name+' (MTD starts at today)')
+    old_target=st['target']
     mchg=mtd_refresh(st,sh)
+    if rollover:
+        notes.append('NEW MONTH: month-to-date reset to zero before adding day 1')
+        if st['target']==old_target: notes.append('NEW MONTH: Sunrise target unchanged from last month - Store-MTD row may be missing from the dump; confirm the new target (read the workbook sheet 7 alone and append it to the dump)')
     if mchg: notes.append('Store-MTD refresh: '+'; '.join(mchg))
     st['reps'].sort(key=lambda x:-x['rgu'])
     chk=sum(r['rgu'] for r in st['reps'])-st['store']['rgu']
