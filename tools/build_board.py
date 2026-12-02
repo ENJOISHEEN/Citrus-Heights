@@ -7,7 +7,7 @@ ZONES=["A Front &amp; Windows","B Sales Floor","C Register Area","D Back Room","
 # always-on (no promo window). Re-run build_board.py any day and the card below will show
 # what's live today, what's starting soon, and what's already expired — no manual edits needed
 # until the deals themselves change.
-BF_START=dt.date(2026,11,11); BF_END=dt.date(2026,12,1)
+BF_START=dt.date(2026,11,11); BF_END=dt.date(2026,12,7)  # extended from 12/1
 TIPS=[  # trade-in required, DPP required
  ('Google — new lines', BF_START, BF_END, '$1,500'),
  ('Google — upgrade', BF_START, BF_END, '$1,230'),
@@ -62,6 +62,34 @@ def _status(s,e,pub):
 def bf_table(rows,pub,cols=('Deal','Timing','Savings')):
     trs=''.join(f'<tr><td class="nm">{n}</td><td>{_timing(s,e)}</td><td>{sv}{_status(s,e,pub)}</td></tr>' for n,s,e,sv in rows)
     return '<table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+f'</tr></thead><tbody>{trs}</tbody></table>'
+
+RIP_END=dt.date(2027,3,21); RIP_MOB_START=dt.date(2026,12,2); RIP_MOB_END=dt.date(2027,3,31)
+RIP_INT=[ # name, start, end
+ ('Acquisition', dt.date(2026,12,2), RIP_END),
+ ('Winback', dt.date(2026,12,2), RIP_END),
+ ('Retention', dt.date(2026,12,9), RIP_END),
+]
+def _live(s,e,pub):
+    return ' <b style="color:#fff;background:#1E7E34;padding:1px 6px;border-radius:4px">LIVE</b>' if s<=pub<=e else _status(s,e,pub)
+def ripple_card(pub):
+    X='<span style="color:var(--r)">✗</span>'
+    tiers=[('1.2/2 Gig','$50','$200'),('1 Gig','$35','$200'),('500 Mbps','$25','$100')]
+    rows=''.join(f'<tr><td class="nm">{t}</td><td><b>{f5}</b></td><td><b>{pc}</b></td><td>{X}</td></tr>' for t,f5,pc in tiers)
+    when=''.join(f'<span style="display:inline-block;margin:0 10px 4px 0"><b>{n}</b> {_timing(s,e)}{_live(s,e,pub)}</span>' for n,s,e in RIP_INT)
+    table=(f'<div style="margin:2px 0 6px">{when}</div><div class="tw"><table><thead><tr><th>Speed tier</th><th>5-year deal<br><span style="font-weight:400;text-transform:none">all 3 deals</span></th><th>Prepaid card<br><span style="font-weight:400;text-transform:none">Acq &amp; Winback</span></th><th>Prepaid card<br><span style="font-weight:400;text-transform:none">Retention</span></th></tr></thead><tbody>{rows}</tbody></table></div>')
+    internet=(
+      '<ul style="margin:6px 0 0">'
+      '<li><b>1-year deals do not qualify</b> (5-year deal only) · Peacock Premium $0 x 2 years (1 Gig+ required) · Xfinity gateway &amp; unlimited data included · Free Pro Install · access to Ripple Response XM deals</li>'
+      '<li><b>Acquisition</b> (all channels): new members · existing members moving/transferring service · existing members within 45 days of activation changing their plan · members with TV, Home or Voice adding WiFi · upgradeable bulk TV/Home/Voice adding WiFi</li>'
+      '<li><b>Winback</b> (all channels): targeted households in competitive Ripple zip codes who disconnected within the last 60 days · new members and upgradeable bulk TV/Home/Voice adding WiFi</li>'
+      '<li><b>Retention</b> (all channels + 3PL): current targeted Xfinity internet members in Ripple zip codes · existing-member WiFi retention deal · <b>no prepaid card, no additional value adds</b></li></ul>')
+    mob=(
+      f'<div class="two" style="margin-top:8px"><div class="card"><h3>📱 Ripple Mobile — all tiers · {_timing(RIP_MOB_START,RIP_MOB_END)}{_live(RIP_MOB_START,RIP_MOB_END,pub)}</h3>'
+      '<b>50% off Apple iPad (A16) — $300 off</b> · Ripple zips only<ol style="margin:4px 0 0;padding-left:18px"><li>Member redeems the membership benefit for their unique coupon code <b>before purchase</b></li><li>Enter the code on the <b>Product Display Page</b>, then add the eligible iPad to cart</li><li>Activate a new tablet line within 30 days of purchase</li></ol><div class="mut">Required: 36-month device payment plan (DPP)</div></div>'
+      f'<div class="card"><h3>⌚ Ripple Mobile — Platinum only · {_timing(RIP_MOB_START,RIP_MOB_END)}{_live(RIP_MOB_START,RIP_MOB_END,pub)}</h3>'
+      '<b>$300 off select smartwatches</b> · Ripple zips only<ol style="margin:4px 0 0;padding-left:18px"><li>Member redeems the membership benefit for their unique coupon code <b>before purchase</b></li><li>Enter the code in the <b>XM buy flow</b> at checkout</li><li>Activate a new smartwatch line within 30 days of purchase</li></ol><div class="mut">Required: 36-month device payment plan (DPP)</div></div></div>')
+    return ('<div class="card hl" style="grid-column:1/-1"><h3>🌊 Ripple Response — WiFi (Internet) deals · <span style="color:#C026D3;text-transform:none">If you see it, sell it!</span></h3>'
+            f'{table}{internet}{mob}</div>')
 def bf_card(pub):
     allrows=[(c,*r) for c,rows in (('TIPs (trade-in)',TIPS),('No trade-in',NOTRADE),('Upgrade anytime',ANYTIME),('Tablets &amp; watches',TABLETS+WATCH)) for r in rows]
     live=lambda s,e: s is not None and s<=pub<=e
@@ -73,10 +101,10 @@ def bf_card(pub):
         d=pub+dt.timedelta(days=1)
         bullets+=f'<li style="background:#fef3c7;border-left:4px solid #f59e0b;padding:4px 8px;border-radius:4px;list-style:none;margin-left:-18px"><b>🔔 STARTS TOMORROW ({d.month}/{d.day}) — {len(tmw)} deals:</b> '+' · '.join(f'{c.replace("Tablets &amp; watches","Tablet/Watch")}: {n} {sv}' for c,n,sv in tmw)+'</li>'
     if early:
-        bullets+='<li><b>Early/live now (ends 12/1):</b> '+' · '.join(f'{n} {sv}' for c,n,sv in early)+'</li>'
+        bullets+=f'<li><b>Early/live now (ends {BF_END.month}/{BF_END.day}):</b> '+' · '.join(f'{n} {sv}' for c,n,sv in early)+'</li>'
     if main and not tmw:
         bullets+=f'<li><b>Black Friday window ({_timing(BF_START,BF_END)}):</b> '+' · '.join(f'{n} {sv}' for c,n,sv in main)+'</li>'
-    bullets+='<li><b>Also:</b> First line free (Mobile Select, new XM + 300Mbps+ internet) · waived $25 activation (thru 12/1) · 11/19–3/31/27: targeted $30 off (3+ lines) / $60 off (4+ lines) — check Members Hub/Einstein360 eligibility first</li>'
+    bullets+=f'<li><b>Also:</b> First line free (Mobile Select, new XM + 300Mbps+ internet) · waived $25 activation (thru {BF_END.month}/{BF_END.day}) · 11/19–3/31/27: targeted $30 off (3+ lines) / $60 off (4+ lines) — check Members Hub/Einstein360 eligibility first</li>'
     details=(
         '<details><summary>Show deal tables &amp; links</summary><div class="tw">'
         f'<b><a href="{L}#TIPSdeals">TIPs — trade-in required</a></b>{bf_table(TIPS,pub)}</div>'
@@ -226,7 +254,7 @@ def build(state,pub,out):
     <details open><summary>Show store checkpoints</summary><div class="tw"><table class="nowrap"><thead><tr><th>By end of</th><th>RGUs @ 35/day</th><th>XM+ attach</th><th>TVs</th><th>Tablets</th><th>Watches</th></tr></thead><tbody><tr class="me"><td class="nm">Today (Day {DAY})</td><td>{ACT}</td><td>{ATT0:.0f}%</td><td>{S['tv']}</td><td>{STAB}</td><td>{S['wear']}</td></tr>{cp}</tbody></table></div><div class="mut" style="margin-top:4px">Only the RGU line moves with the plan; the rest are the fixed individual minimums spread evenly.</div></details>
     <details><summary>Show TV tiers (NFL/CFB)</summary><div class="tw"><table><thead><tr><th>Tier</th><th>$/mo</th><th>Key channels</th></tr></thead><tbody><tr><td class="nm">TV Core</td><td>$65</td><td>ABC, CBS, FOX, NBC</td></tr><tr><td class="nm">Sports &amp; News</td><td>$90</td><td>+ESPN/2, FS1/2, conf. networks (in-state), Peacock Premium</td></tr><tr><td class="nm">World Soccer Ticket</td><td>$95</td><td>+Deportes channels, X1 Box</td></tr><tr><td class="nm">TV Premium</td><td>$135</td><td>+NFL Network, ESPNU, ESPNEWS, conf. networks (out-of-state)</td></tr><tr><td class="nm">+ More Sports/Ent</td><td>$9.99</td><td>BTN (out-of-state), NFL RedZone</td></tr></tbody></table></div></details></section>''' if LEFT else '')
     RECAP=recap_html(state,d,rank,len(mk_rows),nps) if LEFT==0 else ''
-    BF_CARD=bf_card(pub)
+    BF_CARD=ripple_card(pub)+bf_card(pub)
     html=f'''<!DOCTYPE html>
     <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Daily Huddle Board — Bridge Xfinity #59010 — {DATE_LONG} (MTD {d.month}/1-{DATE_MD})</title>
@@ -247,6 +275,7 @@ def build(state,pub,out):
     .card{{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;background:#fff}}
     .card h3{{margin:0 0 6px;font-size:14px;color:var(--p);text-transform:uppercase;letter-spacing:.3px}}
     .card.alert{{background:#FDECEA;border-color:var(--r)}} .card.alert h3{{color:var(--r)}}
+    .grid>*,.two>*{{min-width:0}} .card.hl{{border:3px solid var(--p);background:#FBF7FF}} .card.hl h3{{font-size:16px}}
     .card.green{{background:#EEF6EF;border-color:var(--g)}} .card.green h3{{color:var(--g)}}
     .card ul{{margin:0;padding-left:18px}} .card li{{margin:2px 0}}
     .tiles{{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}}
