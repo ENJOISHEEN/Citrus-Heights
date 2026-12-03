@@ -3,48 +3,41 @@ L='https://celestial.cable.comcast.com/knowledge/article-info/?query=24031916560
 GROUPS=["Ashton, Brianna &amp; Joseph","Kevin, Daisy &amp; Josh","Kenneth, Justin &amp; Nancy","De-Jon &amp; Andrew","Albert &amp; Jayme"]
 ZONES=["A Front &amp; Windows","B Sales Floor","C Register Area","D Back Room","E Restroom &amp; Supply"]
 
-# Black Friday 2026 promo calendar. Each row: (name, start, end, savings). start=None means
-# always-on (no promo window). Re-run build_board.py any day and the card below will show
-# what's live today, what's starting soon, and what's already expired — no manual edits needed
-# until the deals themselves change.
-BF_START=dt.date(2026,11,11); BF_END=dt.date(2026,12,7)  # extended from 12/1
-TIPS=[  # trade-in required, DPP required
- ('Google — new lines', BF_START, BF_END, '$1,500'),
- ('Google — upgrade', BF_START, BF_END, '$1,230'),
- ('Samsung — new lines', BF_START, BF_END, '$1,300'),
- ('Samsung — upgrade', BF_START, BF_END, '$1,100'),
- ('Apple &amp; Moto — new lines', BF_START, BF_END, '$1,200'),
- ('Apple &amp; Moto — upgrade', BF_START, BF_END, '$930'),
- ('Diamond: iPhone Duo — upgrade', dt.date(2026,10,16), BF_END, '$1,000'),
+# Mobile promo calendar (source: the owner's "most up to date promotions" doc, 12/3/26).
+# Row: (name, start, end, savings, new line, upgrade, port, trade-in, DPP, plans)
+# Re-run build_board.py any day: the card shows what is live, starting soon, or ending soon.
+Y='✓'; N='✗'
+BF_START=dt.date(2026,11,11); BF_END=dt.date(2027,1,7)
+PP='Plus, Premium'
+TIPS=[  # trade-in + 36-mo DPP required, no port needed
+ ('Google — new lines', BF_START, BF_END, 'Up to $1,500', Y,N,N,Y,Y,PP),
+ ('Google — upgrade', BF_START, BF_END, 'Up to $1,230', N,Y,N,Y,Y,PP),
+ ('Samsung — new lines', BF_START, BF_END, 'Up to $1,300', Y,N,N,Y,Y,PP),
+ ('Samsung — upgrade', BF_START, BF_END, 'Up to $1,100', N,Y,N,Y,Y,PP),
+ ('Apple &amp; Moto — new lines', BF_START, BF_END, 'Up to $1,200', Y,N,N,Y,Y,PP),
+ ('Apple &amp; Moto — upgrade', BF_START, BF_END, 'Up to $930', N,Y,N,Y,Y,PP),
+ ('TIPs Plus Up — $200 on top of trade-in value', dt.date(2026,11,17), BF_END, 'Trade-in value + $200', Y,N,N,Y,Y,'All XM plans'),
 ]
 NOTRADE=[  # DPP required, no trade-in
- ('Google — new lines', BF_START, BF_END, '$750'),
- ('Google — upgrade', BF_START, BF_END, '$550'),
- ('Samsung — new lines', dt.date(2026,10,9), BF_END, '$500'),
- ('Samsung — upgrade', dt.date(2026,10,9), BF_END, '$300'),
- ('Apple &amp; Moto — new lines', BF_START, BF_END, '$400'),
- ('Apple &amp; Moto — upgrade', BF_START, BF_END, '$200'),
- ('Diamond/Platinum: Galaxy S26FE "On Us" — new line', BF_START, BF_END, '$699.99'),
+ ('moto g play 2026 “On Us”', dt.date(2026,11,17), BF_END, '$220', Y,N,Y,N,Y,'All XM plans'),
+ ('Google — new lines', BF_START, BF_END, '$750', Y,N,Y,N,Y,PP),
+ ('Google — upgrade', BF_START, BF_END, '$550', N,Y,N,N,Y,PP),
+ ('Samsung — new lines', dt.date(2026,10,9), BF_END, '$500', Y,N,Y,N,Y,PP),
+ ('Samsung — upgrade', BF_START, BF_END, '$300', N,Y,N,N,Y,PP),
+ ('Apple &amp; Moto — new lines', BF_START, BF_END, '$400', Y,N,Y,N,Y,PP),
+ ('Apple &amp; Moto — upgrade', BF_START, BF_END, '$200', N,Y,N,N,Y,PP),
 ]
-ANYTIME=[  # upgrade-anytime, existing lines (NDEL) only
- ('Apple &amp; Moto', BF_START, BF_END, '$200'),
- ('Samsung', BF_START, BF_END, '$300'),
- ('Google', dt.date(2026,10,9), BF_END, '$300'),
-]
-TABLETS=[
- ('iPad A16', BF_START, BF_END, '50% off ($599.99 MSRP)'),
- ('Galaxy Tab S10FE', BF_START, BF_END, '50% off ($649.99 MSRP)'),
- ('Galaxy Tab S12+', BF_START, BF_END, '50% off ($1,349.99 MSRP)'),
+ANYTIME=[  # existing lines only, no trade-in, no port
+ ('Apple &amp; Moto', BF_START, BF_END, '$200', N,Y,N,N,Y,PP),
+ ('Google', BF_START, BF_END, '$300', N,Y,N,N,Y,PP),
+ ('Samsung (XM only)', dt.date(2026,10,9), BF_END, '$300', N,Y,N,N,Y,PP),
 ]
 WATCH=[
- ('Gold members', BF_START, BF_END, '$300'),
- ('Platinum members', dt.date(2026,10,28), BF_END, '$300'),
- ('Diamond members', dt.date(2026,5,11), BF_END, '$300'),
- ('Employees', dt.date(2026,1,21), BF_END, '$300'),
+ ('Diamond members — $300 off watches (redeem code before purchase, in the XM buy flow)', dt.date(2026,5,11), BF_END, '$299.99', Y,N,N,N,Y,'Smartwatch Data Plan'),
 ]
-SERVICE=[
- ('First line free — Mobile Select $0/mo x 12mo (new XM, 300 Mbps+ internet)', None, None, ''),
- ('Waived $25 activation fee', dt.date(2026,5,11), BF_END, ''),
+SERVICE=[  # (name, start, end, details)
+ ('Free XM line — first Mobile Select line $0 x 12 mo (or Mobile Plus $15 x 12 mo)', None, None, 'Always on · new to XM · 1 new line · 300 Mbps+ internet (new or existing) · no port or DPP needed · stacks with device deals'),
+ ('Waived $25 line activation fee', dt.date(2026,5,11), BF_END, 'New XM customers only · every mobile, watch and tablet line on their first order · new line activation · all XM data plans'),
 ]
 def _timing(s,e):
     if s is None: return 'Ongoing'
@@ -57,10 +50,12 @@ def _status(s,e,pub):
     if pub<s: return f' <span class="mut">(starts {s.month}/{s.day})</span>'
     if 0<=(e-pub).days<=3: return f' <span class="mut">(ends {e.month}/{e.day})</span>'
     return ''
-def bf_table(rows,pub,cols=('Deal','Timing','Savings')):
-    trs=''.join(f'<tr><td class="nm">{n}</td><td>{_timing(s,e)}</td><td>{sv}{_status(s,e,pub)}</td></tr>' for n,s,e,sv in rows)
-    return '<table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+f'</tr></thead><tbody>{trs}</tbody></table>'
-
+def bf_table(rows,pub,cols=('Deal','Timing','Savings','New line','Upgrade','Port','Trade-in','DPP','Plans')):
+    trs=''.join(f'<tr><td class="nm">{n}</td><td>{_timing(s,e)}{_status(s,e,pub)}</td><td><b>{sv}</b></td><td>{nw}</td><td>{up}</td><td>{po}</td><td>{tr}</td><td>{dp}</td><td style="text-align:left">{pl}</td></tr>' for n,s,e,sv,nw,up,po,tr,dp,pl in rows)
+    return '<table class="nowrap"><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+f'</tr></thead><tbody>{trs}</tbody></table>'
+def svc_table(rows,pub):
+    trs=''.join(f'<tr><td class="nm" style="white-space:normal">{n}</td><td>{_timing(s,e)}{_status(s,e,pub)}</td><td style="text-align:left;white-space:normal">{d}</td></tr>' for n,s,e,d in rows)
+    return f'<table><thead><tr><th>Deal</th><th>Timing</th><th>Details</th></tr></thead><tbody>{trs}</tbody></table>'
 ML_START=dt.date(2026,12,3); ML_END=dt.date(2027,3,31)
 def _live(s,e,pub):
     return ' <b style="color:#fff;background:#1E7E34;padding:1px 6px;border-radius:4px">LIVE</b>' if s<=pub<=e else _status(s,e,pub)
@@ -77,33 +72,34 @@ def multiline_card(pub):
       '<li><b>Add ALL required lines in their first XM order.</b></li>'
       f'<li><b>No multi-line discount, or can\'t meet the line count?</b> Position <a href="{FLF}"><b>First Line Free</b></a> if they qualify.</li></ol>')
     who=('<div style="margin-top:8px"><b>Who qualifies:</b> targeted members with the benefit in their membership hub · <b>new to Xfinity Mobile</b> · <b>Xfinity Internet at 300 Mbps or higher</b> · all required lines added in the <b>first</b> XM order · coupon code used at checkout.</div>'
+         '<div style="margin-top:4px"><b>The lines:</b> Mobile Select or Mobile Plus · the $30 discount applies to the <b>3rd</b> line, the $60 to the <b>3rd and 4th</b> · existing Xfinity Internet 300 Mbps+ (Next Gen or legacy) · no new DPP device, port or 36-month DPP needed · smartwatch and tablet lines don\'t count.</div>'
+         '<div style="margin-top:4px"><b>Stacking:</b> <b>can stack with XM device deals</b> (TIPs, flagship) · <b>not eligible to stack with the Free Line deal</b>.</div>'
          '<div style="margin-top:4px"><b>How long:</b> the discount continues as long as the member keeps the deal requirements. <span class="mut">Rewards members who bring multiple lines to Xfinity Mobile.</span></div>')
     return ('<div class="card hl" style="grid-column:1/-1"><h3>🎯 Targeted Multi-Line Discount — '
             f'{_timing(ML_START,ML_END)}{_live(ML_START,ML_END,pub)}</h3>{tbl}{steps}{who}</div>')
 def bf_card(pub):
-    allrows=[(c,*r) for c,rows in (('TIPs (trade-in)',TIPS),('No trade-in',NOTRADE),('Upgrade anytime',ANYTIME),('Tablets &amp; watches',TABLETS+WATCH)) for r in rows]
-    live=lambda s,e: s is not None and s<=pub<=e
-    early=[(c,n,sv) for c,n,s,e,sv in allrows if live(s,e) and s<BF_START]
-    main=[(c,n,sv) for c,n,s,e,sv in allrows if s==BF_START and pub<=e]
+    allrows=[(c,*r) for c,rows in (('TIPs',TIPS),('No trade-in',NOTRADE),('Upgrade anytime',ANYTIME),('Watch',WATCH)) for r in rows]
+    tmw=[(c,n,sv) for c,n,s,e,sv,*_ in allrows if s is not None and (s-pub).days==1]
     bullets=''
-    tmw=[(c,n,sv) for c,n,s,e,sv in allrows if s is not None and (s-pub).days==1]
     if tmw:
         d=pub+dt.timedelta(days=1)
-        bullets+=f'<li style="background:#fef3c7;border-left:4px solid #f59e0b;padding:4px 8px;border-radius:4px;list-style:none;margin-left:-18px"><b>🔔 STARTS TOMORROW ({d.month}/{d.day}) — {len(tmw)} deals:</b> '+' · '.join(f'{c.replace("Tablets &amp; watches","Tablet/Watch")}: {n} {sv}' for c,n,sv in tmw)+'</li>'
-    if early:
-        bullets+=f'<li><b>Early/live now (ends {BF_END.month}/{BF_END.day}):</b> '+' · '.join(f'{n} {sv}' for c,n,sv in early)+'</li>'
-    if main and not tmw:
-        bullets+=f'<li><b>Black Friday window ({_timing(BF_START,BF_END)}):</b> '+' · '.join(f'{n} {sv}' for c,n,sv in main)+'</li>'
-    bullets+=f'<li><b>Also:</b> First line free (Mobile Select, new XM + 300Mbps+ internet) · waived $25 activation (thru {BF_END.month}/{BF_END.day})</li>'
+        bullets+=f'<li style="background:#fef3c7;border-left:4px solid #f59e0b;padding:4px 8px;border-radius:4px;list-style:none;margin-left:-18px"><b>🔔 STARTS TOMORROW ({d.month}/{d.day}) — {len(tmw)} deals:</b> '+' · '.join(f'{c}: {n} {sv}' for c,n,sv in tmw)+'</li>'
+    bullets+=(
+     '<li><b>TIPs (trade-in + DPP):</b> new lines up to <b>$1,500 Google · $1,300 Samsung · $1,200 Apple &amp; Moto</b> · upgrades up to $1,230 / $1,100 / $930 · Mobile Plus or Premium Unlimited</li>'
+     '<li><b>TIPs Plus Up (from 11/17):</b> their trade-in value <b>+ $200</b> on new lines · all XM plans</li>'
+     '<li><b>No trade-in:</b> new lines (port required) <b>$750 Google · $500 Samsung · $400 Apple &amp; Moto</b> · <b>moto g play 2026 “On Us”</b> ($220) · upgrades $550 / $300 / $200</li>'
+     '<li><b>Upgrade anytime</b> (existing lines): $200 Apple &amp; Moto · $300 Google · $300 Samsung</li>'
+     '<li><b>Free line:</b> first Mobile Select line free for 12 months (always on, 300 Mbps+ internet) — <b>stacks with device deals</b>, not with the targeted multi-line discount</li>'
+     '<li><b>Also:</b> Diamond members $300 off watches · waived $25 activation for new XM customers · most deals end '+f'{BF_END.month}/{BF_END.day}</li>')
     details=(
-        '<details><summary>Show deal tables &amp; links</summary><div class="tw">'
-        f'<b><a href="{L}#TIPSdeals">TIPs — trade-in required</a></b>{bf_table(TIPS,pub)}</div>'
+        '<details><summary>Show deal tables &amp; links</summary>'
+        f'<div class="tw"><b><a href="{L}#TIPSdeals">TIPs — trade-in required</a></b>{bf_table(TIPS,pub)}</div>'
         f'<div class="tw" style="margin-top:6px"><b><a href="{L}#flagship">No trade-in</a></b>{bf_table(NOTRADE,pub)}</div>'
         f'<div class="tw" style="margin-top:6px"><b><a href="{L}#anytime">Upgrade anytime</a> (existing lines only)</b>{bf_table(ANYTIME,pub)}</div>'
-        f'<div class="tw" style="margin-top:6px"><b>Smartwatches &amp; tablets</b>{bf_table(TABLETS+WATCH,pub)}</div>'
-        f'<div class="tw" style="margin-top:6px"><b>Service discounts</b>{bf_table(SERVICE,pub,cols=("Deal","Timing","Notes"))}</div>'
+        f'<div class="tw" style="margin-top:6px"><b>Smartwatch</b>{bf_table(WATCH,pub)}</div>'
+        f'<div class="tw" style="margin-top:6px"><b>Free line &amp; service discounts</b>{svc_table(SERVICE,pub)}</div>'
         '</details>')
-    return f'<div class="card"><h3>🖤 Black Friday deals — {_timing(BF_START,BF_END)}</h3><ul>{bullets}</ul>{details}</div>'
+    return f'<div class="card" style="grid-column:1/-1"><h3>📱 Mobile deals — live now, most through {BF_END.month}/{BF_END.day}</h3><ul>{bullets}</ul>{details}</div>'
 CLEAN_TIERS=[
     ('Top','Albert, Brianna, De-Jon','Organize equipment · safe · BAPIs'),
     ('Middle','Nancy, Kevin, Kenneth, Jayme','Trash · table tops · supply rack &amp; ordering'),
