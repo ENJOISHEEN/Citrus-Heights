@@ -239,23 +239,6 @@
    "wear": 0,
    "acc": 0,
    "traffic": 0
-  },
-  {
-   "name": "Jasmine Yumang",
-   "daily": 0,
-   "rgu": 0,
-   "int": 0,
-   "tv": 0,
-   "voice": 0,
-   "home": 0,
-   "mt": 0,
-   "mo": 0,
-   "sel": 0,
-   "plus": 0,
-   "leg": 0,
-   "wear": 0,
-   "acc": 0,
-   "traffic": 0
   }
  ],
  "market": {
@@ -468,6 +451,7 @@
  "former_reps": [
   "Andrew Voong",
   "Ashton Wilson",
-  "Justin Cisneros"
+  "Justin Cisneros",
+  "Jasmine Yumang"
  ]
 }
