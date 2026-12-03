@@ -44,8 +44,6 @@ WATCH=[
 ]
 SERVICE=[
  ('First line free — Mobile Select $0/mo x 12mo (new XM, 300 Mbps+ internet)', None, None, ''),
- ('Targeted: $30 off/mo (3+ new lines, same order)', dt.date(2026,11,19), dt.date(2027,3,31), ''),
- ('Targeted: $60 off/mo (4+ new lines, same order)', dt.date(2026,11,19), dt.date(2027,3,31), ''),
  ('Waived $25 activation fee', dt.date(2026,5,11), BF_END, ''),
 ]
 def _timing(s,e):
@@ -63,41 +61,25 @@ def bf_table(rows,pub,cols=('Deal','Timing','Savings')):
     trs=''.join(f'<tr><td class="nm">{n}</td><td>{_timing(s,e)}</td><td>{sv}{_status(s,e,pub)}</td></tr>' for n,s,e,sv in rows)
     return '<table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+f'</tr></thead><tbody>{trs}</tbody></table>'
 
-RIP_END=dt.date(2027,3,21); RIP_MOB_START=dt.date(2026,12,2); RIP_MOB_END=dt.date(2027,3,31)
-RIP_INT=[ # name, start, end
- ('Acquisition', dt.date(2026,12,2), RIP_END),
- ('Winback', dt.date(2026,12,2), RIP_END),
- ('Retention', dt.date(2026,12,9), RIP_END),
-]
+ML_START=dt.date(2026,12,3); ML_END=dt.date(2027,3,31)
 def _live(s,e,pub):
     return ' <b style="color:#fff;background:#1E7E34;padding:1px 6px;border-radius:4px">LIVE</b>' if s<=pub<=e else _status(s,e,pub)
-def ripple_card(pub):
-    X='<span style="color:var(--r)">✗</span>'
-    tiers=[('1.2/2 Gig','$50','$200'),('1 Gig','$35','$200'),('500 Mbps','$25','$100')]
-    rows=''.join(f'<tr><td class="nm">{t}</td><td><b>{f5}/mo</b></td><td><b>{pc}</b></td><td>{X}</td></tr>' for t,f5,pc in tiers)
-    when=''.join(f'<span style="display:inline-block;margin:0 10px 4px 0"><b>{n}</b> {_timing(s,e)}{_live(s,e,pub)}</span>' for n,s,e in RIP_INT)
-    table=(f'<div style="margin:2px 0 6px">{when}</div><div class="tw"><table><thead><tr><th>Speed tier</th><th>5-year price<br><span style="font-weight:400;text-transform:none">per month · all 3 deals</span></th><th>Visa prepaid card<br><span style="font-weight:400;text-transform:none">Acq &amp; Winback</span></th><th>Visa prepaid card<br><span style="font-weight:400;text-transform:none">Retention</span></th></tr></thead><tbody>{rows}</tbody></table></div>')
-    internet=(
-      '<ul style="margin:6px 0 0">'
-      '<li><b>1-year deals do not qualify</b> (5-year deal only) · Peacock Premium $0 x 2 years (1 Gig+ required) · Xfinity gateway &amp; unlimited data included · Free Pro Install · access to Ripple Response XM deals</li>'
-      '<li><b>Acquisition</b> (all channels): new members · existing members moving/transferring service · existing members within 45 days of activation changing their plan · members with TV, Home or Voice adding WiFi · upgradeable bulk TV/Home/Voice adding WiFi</li>'
-      '<li><b>Winback</b> (all channels): targeted households in competitive Ripple zip codes who disconnected within the last 60 days · new members and upgradeable bulk TV/Home/Voice adding WiFi</li>'
-      '<li><b>Retention</b> (all channels + 3PL): current targeted Xfinity internet members in Ripple zip codes · existing-member WiFi retention deal · <b>no prepaid card, no additional value adds</b></li></ul>')
-    mob=(
-      f'<div class="two" style="margin-top:8px"><div class="card"><h3>📱 Ripple Mobile — all tiers · {_timing(RIP_MOB_START,RIP_MOB_END)}{_live(RIP_MOB_START,RIP_MOB_END,pub)}</h3>'
-      '<b>50% off Apple iPad (A16) — $300 off</b> · Ripple zips only<ol style="margin:4px 0 0;padding-left:18px"><li>Member redeems the membership benefit for their unique coupon code <b>before purchase</b></li><li>Enter the code on the <b>Product Display Page</b>, then add the eligible iPad to cart</li><li>Activate a new tablet line within 30 days of purchase</li></ol><div class="mut">Required: 36-month device payment plan (DPP)</div></div>'
-      f'<div class="card"><h3>⌚ Ripple Mobile — Platinum only · {_timing(RIP_MOB_START,RIP_MOB_END)}{_live(RIP_MOB_START,RIP_MOB_END,pub)}</h3>'
-      '<b>$300 off select smartwatches</b> · Ripple zips only<ol style="margin:4px 0 0;padding-left:18px"><li>Member redeems the membership benefit for their unique coupon code <b>before purchase</b></li><li>Enter the code in the <b>XM buy flow</b> at checkout</li><li>Activate a new smartwatch line within 30 days of purchase</li></ol><div class="mut">Required: 36-month device payment plan (DPP)</div></div></div>')
-    play=('<div style="background:#6E2C91;color:#fff;border-radius:8px;padding:10px 14px;margin:6px 0 10px">'
-      '<div style="font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.3px">🔥 Play call — GIG for $35</div>'
-      '<div style="font-size:15px;margin:4px 0 6px">“The <b>cheapest high-speed internet Xfinity has EVER offered</b> — <b>Gig for $35 a month, locked for 5 years.</b> That’s cheaper than our 300 Mbps ($45)!”</div>'
-      '<ol style="margin:0;padding-left:20px">'
-      '<li><b>Bundle a tablet + XM+</b> to unlock it — <b>$25/mo off the regular $60, $1,500 over 5 years.</b></li>'
-      '<li><b>Sweeten it:</b> <b>$200 Visa prepaid card</b> (Acq &amp; Winback) + Peacock Premium free for 2 years.</li>'
-      '<li><b>No bundle?</b> Default to the regular 5-year Gig, <b>$60</b>.</li></ol>'
-      '<div style="font-size:12px;opacity:.9;margin-top:6px">Ripple zips only · Acq &amp; Winback from 12/2 · Retention from 12/9 (no Visa card) · If you see it, sell it!</div></div>')
-    return ('<div class="card hl" style="grid-column:1/-1"><h3>🌊 Ripple Response — WiFi (Internet) deals · <span style="color:#C026D3;text-transform:none">If you see it, sell it!</span></h3>'
-            f'{play}{table}{internet}{mob}</div>')
+HUB='https://celestial.cable.comcast.com/knowledge/article-info?query=HOW20390'
+FLF='https://celestial.cable.comcast.com/knowledge/article-info?query=DEALS122'
+def multiline_card(pub):
+    tbl=('<div class="tw"><table><thead><tr><th>Targeted deal</th><th>Discount</th><th>Lines needed</th><th>Shows in the member\'s marketing as</th></tr></thead><tbody>'
+         '<tr><td class="nm">$30 multi-line</td><td><b>$30 off</b> monthly mobile service</td><td><b>3+</b> mobile lines</td><td style="text-align:left">“Buy two mobile lines, get one free”</td></tr>'
+         '<tr><td class="nm">$60 multi-line</td><td><b>$60 off</b> monthly mobile service</td><td><b>4+</b> mobile lines</td><td style="text-align:left">“Buy two mobile lines, get two free”</td></tr></tbody></table></div>')
+    steps=('<ol style="margin:6px 0 0;padding-left:20px">'
+      f'<li><b>Check Einstein360 or the Membership Hub first</b> to see if the benefit is there (<a href="{HUB}">how to check</a>).</li>'
+      '<li><b>Only position the $30 or $60 deal shown for that member</b> — never the other one.</li>'
+      '<li><b>Redeem the member\'s benefit</b> and use their one-time coupon code at checkout.</li>'
+      '<li><b>Add ALL required lines in their first XM order.</b></li>'
+      f'<li><b>No multi-line discount, or can\'t meet the line count?</b> Position <a href="{FLF}"><b>First Line Free</b></a> if they qualify.</li></ol>')
+    who=('<div style="margin-top:8px"><b>Who qualifies:</b> targeted members with the benefit in their membership hub · <b>new to Xfinity Mobile</b> · <b>Xfinity Internet at 300 Mbps or higher</b> · all required lines added in the <b>first</b> XM order · coupon code used at checkout.</div>'
+         '<div style="margin-top:4px"><b>How long:</b> the discount continues as long as the member keeps the deal requirements. <span class="mut">Rewards members who bring multiple lines to Xfinity Mobile.</span></div>')
+    return ('<div class="card hl" style="grid-column:1/-1"><h3>🎯 Targeted Multi-Line Discount — '
+            f'{_timing(ML_START,ML_END)}{_live(ML_START,ML_END,pub)}</h3>{tbl}{steps}{who}</div>')
 def bf_card(pub):
     allrows=[(c,*r) for c,rows in (('TIPs (trade-in)',TIPS),('No trade-in',NOTRADE),('Upgrade anytime',ANYTIME),('Tablets &amp; watches',TABLETS+WATCH)) for r in rows]
     live=lambda s,e: s is not None and s<=pub<=e
@@ -112,7 +94,7 @@ def bf_card(pub):
         bullets+=f'<li><b>Early/live now (ends {BF_END.month}/{BF_END.day}):</b> '+' · '.join(f'{n} {sv}' for c,n,sv in early)+'</li>'
     if main and not tmw:
         bullets+=f'<li><b>Black Friday window ({_timing(BF_START,BF_END)}):</b> '+' · '.join(f'{n} {sv}' for c,n,sv in main)+'</li>'
-    bullets+=f'<li><b>Also:</b> First line free (Mobile Select, new XM + 300Mbps+ internet) · waived $25 activation (thru {BF_END.month}/{BF_END.day}) · 11/19–3/31/27: targeted $30 off (3+ lines) / $60 off (4+ lines) — check Members Hub/Einstein360 eligibility first</li>'
+    bullets+=f'<li><b>Also:</b> First line free (Mobile Select, new XM + 300Mbps+ internet) · waived $25 activation (thru {BF_END.month}/{BF_END.day})</li>'
     details=(
         '<details><summary>Show deal tables &amp; links</summary><div class="tw">'
         f'<b><a href="{L}#TIPSdeals">TIPs — trade-in required</a></b>{bf_table(TIPS,pub)}</div>'
@@ -282,7 +264,7 @@ def build(state,pub,out):
     <details open><summary>Show store checkpoints</summary><div class="tw"><table class="nowrap"><thead><tr><th>By end of</th><th>RGUs @ 35/day</th><th>XM+ attach</th><th>TVs</th><th>Tablets</th><th>Watches</th></tr></thead><tbody><tr class="me"><td class="nm">Today (Day {DAY})</td><td>{ACT}</td><td>{ATT0:.0f}%</td><td>{S['tv']}</td><td>{STAB}</td><td>{S['wear']}</td></tr>{cp}</tbody></table></div><div class="mut" style="margin-top:4px">Only the RGU line moves with the plan; the rest are the fixed individual minimums spread evenly.</div></details>
     <details><summary>Show TV tiers (NFL/CFB)</summary><div class="tw"><table><thead><tr><th>Tier</th><th>$/mo</th><th>Key channels</th></tr></thead><tbody><tr><td class="nm">TV Core</td><td>$65</td><td>ABC, CBS, FOX, NBC</td></tr><tr><td class="nm">Sports &amp; News</td><td>$90</td><td>+ESPN/2, FS1/2, conf. networks (in-state), Peacock Premium</td></tr><tr><td class="nm">World Soccer Ticket</td><td>$95</td><td>+Deportes channels, X1 Box</td></tr><tr><td class="nm">TV Premium</td><td>$135</td><td>+NFL Network, ESPNU, ESPNEWS, conf. networks (out-of-state)</td></tr><tr><td class="nm">+ More Sports/Ent</td><td>$9.99</td><td>BTN (out-of-state), NFL RedZone</td></tr></tbody></table></div></details></section>''' if LEFT else '')
     RECAP=recap_block(state,d,LEFT,rank,len(mk_rows),nps)
-    BF_CARD=ripple_card(pub)+bf_card(pub)
+    BF_CARD=multiline_card(pub)+bf_card(pub)
     html=f'''<!DOCTYPE html>
     <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Daily Huddle Board — Bridge Xfinity #59010 — {DATE_LONG} (MTD {d.month}/1-{DATE_MD})</title>
