@@ -178,7 +178,7 @@ def recap_html(state,d,rank,nmk,nps):
       f'<div class="tile"><div class="l">XM+ attach</div><div class="v{" red" if ATT<65 else ""}">{ATT:.0f}%</div><div class="x">goal 65%</div></div></div>'
       f'<div class="card green" style="margin-bottom:10px"><h3>🏆 {d.strftime("%B")} as a store</h3><ul>'
       f'<li><b>{ACT} RGUs</b> · {S["int"]} Internet · {S["tv"]} TV · {STAB} tablets · {S["wear"]} watches · ${S["acc"]:,.2f} accessories</li>'
-      f'<li><b>NPS {nps:.1f}</b> on {state["nps"]["59010"][0]} responses</li></ul></div>')
+      f'<li><b>NPS {nps:.1f}</b>'+(f' on {state["nps"]["59010"][0]} responses' if state["nps"]["59010"][0] is not None else '')+'</li></ul></div>')
     return (f'<section class="sec" id="recap"><div class="band"><span class="n">★</span><div><b>{d.strftime("%B")} Recap</b><span class="sub">Month closed — wins and what each of us takes into {nxt}</span></div></div>'
       f'{store}<div class="grid">{cards}</div>'
       f'<div class="mut" style="margin-top:6px">Standards: 60 RGUs minimum (75 target) · 65% XM+ attach · 4 TVs · 8 tablets · 4 watches · $450 accessories.</div></section>')
@@ -256,7 +256,7 @@ def build(state,pub,out):
     flat=[r['name'].split()[0] for r in reps if r.get('daily',1)==0]
     above=[r['name'].split()[0] for r in reps if r['mo'] and r['plus']/r['mo']>=.65]
     tv0=[r['name'].split()[0] for r in reps if r['tv']==0]
-    foc=[f'<li><b>NPS {nps:.1f}</b> — '+('under' if nps<90 else 'at')+f' our 90 goal ({state["nps"]["59010"][0]} responses)</li>',
+    foc=[f'<li><b>NPS {nps:.1f}</b> — '+('under' if nps<90 else 'at')+f' our 90 goal'+(f' ({state["nps"]["59010"][0]} responses)' if state["nps"]["59010"][0] is not None else '')+'</li>',
          f'<li><b>XM+ Attach {ATT0:.0f}%</b> — goal 65%'+(' · above 65%: '+', '.join(above) if above else '')+'</li>']
     behind=[f"{r['name'].split()[0]} ({r['rgu']})" for r in reps if r['rgu']*TF<60]
     foc.insert(0,'<li><b>California ask: 60 RGUs this month is the minimum</b> to stay on the team (60 is the floor, not max pay)'+(' · behind the 60 pace: '+', '.join(behind) if behind else ' · everyone is on pace')+'</li>')
@@ -271,7 +271,7 @@ def build(state,pub,out):
     MKT_SENT=f'<div class="card" style="margin-top:10px"><b>Market: Sunrise is #{rank} of {len(mk_rows)}</b> on trend ({mk_rows[rank-1]["t"]:.1f}%).'+(f' Next up: {mk_rows[rank-2]["name"]} at {mk_rows[rank-2]["t"]:.1f}%.' if rank>1 else '')
     NPS_STYLE='' if nps>=90 else ' style="color:var(--r)"'
     NPS_SCORE=nps
-    NPS_TEXT='<b>'+('Still under our 90 goal.' if nps<90 else 'At goal — keep it there.')+f'</b> {state["nps"]["59010"][0]} responses this month. <b>Ask every customer for the survey</b> and set the expectation of a 9–10 experience before they leave. <br><a href="nps/"><b>Open the NPS Focus page →</b></a>'
+    NPS_TEXT='<b>'+('Still under our 90 goal.' if nps<90 else 'At goal — keep it there.')+f'</b>'+(f' {state["nps"]["59010"][0]} responses this month.' if state["nps"]["59010"][0] is not None else '')+' <b>Ask every customer for the survey</b> and set the expectation of a 9–10 experience before they leave. <br><a href="nps/"><b>Open the NPS Focus page →</b></a>'
     CLEAN=clean_html(pub)
     GAMEPLAN=(f'''<section class="sec" id="plan"><div class="band"><span class="n">4</span><div><b>Game Plan</b><span class="sub">What we do from here</span></div></div>
     <div class="goalbox"><b class="t">🎯 Goal: {GOAL} RGUs (125% of the {TGT} plan)</b> — 100% doesn't pay.<br>{(f"We need <b>{GAP} more, {GAP/L:.1f} a day net</b>." if LEFT else f"Month closed at <b>{ACT}, {GAP} short</b> of the 125% line.")} Chargebacks and refunds pull RGUs back out, so <b>sell 35 a day</b> ({SELL*7} a week) for about {SELL*LEFT+ACT-GOAL} RGUs of cushion. We're at {PACE:.1f} a day — that's <b>about {math.ceil((SELL-PACE)*7/11)} more RGUs per rep, per week.</b><div class="mut" style="margin-top:4px">The plan moves with traffic and chargebacks ({PLAN_HIST}), so this resets daily.</div></div>

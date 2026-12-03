@@ -62,6 +62,11 @@ def mtd_refresh(st,sh):
         if st['plan_history'][-1]!=s['target']: st['plan_history'].append(s['target'])
     st['store']={**st['store'],**{k:s[k] for k in ['rgu','int','tv','voice','home','mt','mo','sel','plus','leg','wear','acc','traffic']}}
     return ch
+def sunrise_ranked_score(raw):
+    """Sunrise is listed as 'Citrus' in the email's ranked store-score list."""
+    t=re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',raw).replace('\\r',' ').replace('\\n',' '))
+    m=set(re.findall(r'\bCitrus (\d{1,3}\.\d)\b',t))
+    return float(m.pop()) if len(m)==1 else None
 def update(sp,dump,npsf,ddate):
     st=json.load(open(sp)); new=dt.date.fromisoformat(ddate)
     if dt.date.fromisoformat(st['date'])>=new: sys.exit(f"state already at {st['date']}; refusing to double-count {ddate}")
@@ -110,9 +115,14 @@ def update(sp,dump,npsf,ddate):
     chk=sum(r['rgu'] for r in st['reps'])-st['store']['rgu']
     if chk: notes.append(f'rep RGU sum differs from store by {chk}')
     notes.append('targets/rep totals not verified since last resync; paste MTD rows and run board.py resync')
-    nps=parse_nps(open(npsf).read())
-    if STORE not in nps: sys.exit('NPS email missing Sunrise')
-    st['nps']={c:list(v) for c,v in nps.items()}
+    raw=open(npsf).read(); nps=parse_nps(raw)
+    # store NPS not posted (e.g. the email is cut off): leave it unchanged, never block the sales update
+    st['nps'].update({c:list(v) for c,v in nps.items()})
+    if STORE not in nps:
+        score=sunrise_ranked_score(raw)
+        if score is not None:
+            st['nps'][STORE]=[None,score]; notes.append(f'store NPS list not posted: Sunrise score {score} from ranked list (no response count); other stores unchanged')
+        else: notes.append('store NPS not posted: all NPS left unchanged')
     st['date']=ddate
     json.dump(st,open(sp,'w'),indent=1); print('updated to',ddate,'store RGU',st['store']['rgu'],'|',notes)
 def resync(sp,store_tsv,emp_tsv):
