@@ -1,4 +1,5 @@
 import calendar,math,re,json,sys,datetime as dt
+from pathlib import Path
 L='https://celestial.cable.comcast.com/knowledge/article-info/?query=240319165608377'
 GROUPS=["Ashton, Brianna &amp; Joseph","Kevin, Daisy &amp; Josh","Kenneth, Justin &amp; Nancy","De-Jon &amp; Andrew","Albert &amp; Jayme"]
 ZONES=["A Front &amp; Windows","B Sales Floor","C Register Area","D Back Room","E Restroom &amp; Supply"]
@@ -100,15 +101,35 @@ def bf_card(pub):
         f'<div class="tw" style="margin-top:6px"><b>Free line &amp; service discounts</b>{svc_table(SERVICE,pub)}</div>'
         '</details>')
     return f'<div class="card" style="grid-column:1/-1"><h3>📱 Mobile deals — live now, most through {BF_END.month}/{BF_END.day}</h3><ul>{bullets}</ul>{details}</div>'
-CLEAN_TIERS=[
-    ('Top','Albert, Brianna, De-Jon','Organize equipment · safe · BAPIs'),
-    ('Middle','Nancy, Kevin, Kenneth, Jayme','Trash · table tops · supply rack &amp; ordering'),
-    ('Bottom','Daisy, Josh, Joe','Vacuum sales floor (if you open) · mop back room · clean bathrooms'),
+# Cleaning tiers revolve with month-to-date RGUs (ties: XM+ units, then ACC). Tasks stay with the tier.
+CLEAN_TASKS=[
+    ('Top',['Organize equipment','Safe','BAPIs']),
+    ('Middle',['Trash','Table tops','Supply rack & ordering']),
+    ('Bottom',['Vacuum sales floor (openers)','Mop back room','Bathrooms']),
 ]
-def clean_html(pub):
-    rows=''.join(f'<tr><td class="nm"><b>{t}</b></td><td style="text-align:left">{who}<br><span class="mut">{task}</span></td></tr>' for t,who,task in CLEAN_TIERS)
+SHORT={'Joshua':'Josh','Joseph':'Joe'}
+def clean_tiers(state):
+    ranked=sorted(state['reps'],key=lambda r:(-r['rgu'],-r['plus'],-r['acc'],r['name']))
+    names=[SHORT.get(r['name'].split()[0],r['name'].split()[0]) for r in ranked]
+    base,extra=divmod(len(names),3); out=[]; i=0
+    for k,(t,tasks) in enumerate(CLEAN_TASKS):
+        size=base+(1 if k>=3-extra else 0)  # leftovers go to the lower tiers
+        out.append({'name':t,'reps':names[i:i+size],'tasks':tasks}); i+=size
+    return out
+def clean_html(state):
+    rows=''.join(f'<tr><td class="nm"><b>{t["name"]}</b></td><td style="text-align:left">{", ".join(t["reps"])}<br><span class="mut">{" · ".join(t["tasks"]).replace("&","&amp;")}</span></td></tr>' for t in clean_tiers(state))
     return (f'<div class="card"><h3>🧹 Cleaning — every day</h3><table><tbody>{rows}</tbody></table>'
+      '<div class="mut" style="margin-top:4px">Tiers rotate daily with month-to-date RGUs.</div>'
       '<div style="margin-top:6px"><a href="https://claude.ai/artifact/23YtGSRELbJUPeHgzEnQ9F"><b>Log your cleaning →</b></a></div></div>')
+def no_usage_html():
+    """Weekly No Usage report, pasted by the owner into no_usage.json. No file = no card."""
+    f=Path(__file__).with_name('no_usage.json')
+    if not f.exists(): return ''
+    u=json.loads(f.read_text()); added=dt.date.fromisoformat(u['added'])
+    rows=''.join(f'<tr><td class="nm">{n}</td><td{" class=\"bad\"" if v>u["store"] else ""}>{v}%</td></tr>' for n,v in sorted(u['reps'].items(),key=lambda x:(-x[1],x[0])))
+    return (f'<div class="card"><h3>📵 No Usage — weekly report</h3><b>Store {u["store"]}% · goal under 10%</b> <span class="mut">(report added {added.month}/{added.day})</span>'
+      f'<div class="tw" style="margin-top:6px"><table><thead><tr><th>Name</th><th>No usage</th></tr></thead><tbody>{rows}</tbody></table></div>'
+      '<div class="mut" style="margin-top:4px">Lower is better. Red = above the store number.</div></div>')
 def recap_html(state,d,rank,nmk,nps):
     """Last-day-of-month recap: store close-out + per-rep wins and focus areas for next month.
     Uses only the month-to-date numbers already in state.json."""
@@ -250,7 +271,8 @@ def build(state,pub,out):
     NPS_STYLE='' if nps>=90 else ' style="color:var(--r)"'
     NPS_SCORE=nps
     NPS_TEXT='<b>'+('Still under our 90 goal.' if nps<90 else 'At goal — keep it there.')+f'</b>'+(f' {state["nps"]["59010"][0]} responses this month.' if state["nps"]["59010"][0] is not None else '')+' <b>Ask every customer for the survey</b> and set the expectation of a 9–10 experience before they leave. <br><a href="nps/"><b>Open the NPS Focus page →</b></a>'
-    CLEAN=clean_html(pub)
+    CLEAN=clean_html(state)
+    NOUSE=no_usage_html()
     GAMEPLAN=(f'''<section class="sec" id="plan"><div class="band"><span class="n">4</span><div><b>Game Plan</b><span class="sub">What we do from here</span></div></div>
     <div class="goalbox"><b class="t">🎯 Goal: {GOAL} RGUs (125% of the {TGT} plan)</b> — 100% doesn't pay.<br>{(f"We need <b>{GAP} more, {GAP/L:.1f} a day net</b>." if LEFT else f"Month closed at <b>{ACT}, {GAP} short</b> of the 125% line.")} Chargebacks and refunds pull RGUs back out, so <b>sell 35 a day</b> ({SELL*7} a week) for about {SELL*LEFT+ACT-GOAL} RGUs of cushion. We're at {PACE:.1f} a day — that's <b>about {math.ceil((SELL-PACE)*7/11)} more RGUs per rep, per week.</b><div class="mut" style="margin-top:4px">The plan moves with traffic and chargebacks ({PLAN_HIST}), so this resets daily.</div></div>
     <div class="two"><div class="card"><h3>The play call — every interaction</h3><ul><li><b>Internet customer new to Mobile? Check the Hub for the multi-line deal:</b> $30 off (3+ lines) or $60 off (4+ lines) — “buy two lines, get one or two free!” Position only the one shown, <b>all lines in the first order</b>, use their coupon code. None shown → First Line Free.</li><li><b>Internet → ask for TV</b> (only {S['tv']/S['int']*100:.0f}% attach today)</li><li><b>Every mobile line → Plus first</b>, Select as the step-down</li><li><b>Every walk-in → Internet + tablet + XM</b></li><li><b>Every device → accessory + a watch</b> ($10 Smartwatch Data Plan)</li></ul></div>
@@ -324,6 +346,7 @@ def build(state,pub,out):
     <details><summary>Show standalone vs. paired</summary><div class="tw"><table><thead><tr><th></th><th>Standalone (Data Plan)</th><th>Paired (Smartwatch fee)</th></tr></thead><tbody>
     <tr><td class="nm">Cost</td><td>$10/mo</td><td>$10/mo</td></tr><tr><td class="nm">Own number</td><td>Yes</td><td>No</td></tr><tr><td class="nm">Data</td><td>5 GB, then 5/2 Mbps</td><td>Uses phone's data</td></tr><tr><td class="nm">Watches</td><td>Apple, Samsung</td><td>Apple, Samsung, Google</td></tr><tr><td class="nm">Apple needs</td><td>iPhone 11+ · OS 26.1+</td><td>iPhone 6s+ · iOS 14+</td></tr></tbody></table></div><div class="mut" style="margin-top:4px">No international roaming or travel passes on watches ($0.30/MB pay-as-you-go on the paired line).</div></details></div>
     {CLEAN}
+    {NOUSE}
     </div>
     <div class="mut" style="margin-top:8px">BMOR standards: inventory counts solid · overtime ≤2% · zero Disco/Reco · No Usage under 10%</div></section>
 

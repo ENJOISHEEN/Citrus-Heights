@@ -18,3 +18,6 @@ Steps:
 11. Timing: the Stack Ranking file and the NPS email now arrive overnight (the file was in SharePoint by ~2:40 AM PT on 12/1). The board must be live before 9 AM PT, so run early and retry until ~8:15 AM PT.
 
 12. Store NPS not posted (owner's rule, 2026-12-03): never hold the board for it. `update` keeps any store's NPS unchanged when its line is missing. If the email still lists Sunrise ("Citrus") in the ranked score list, that score is used with no response count. Publish, and say in the notification that NPS was partial.
+
+13. Cleaning rotation (owner's request, 2026-12-10): the Top/Middle/Bottom tiers are ranked from month-to-date RGUs by `build_board.py`. After a successful live publish, keep the cleaning log matching the board: run `cd tools && python3 -c "import json,build_board as b;print(json.dumps({'tiers':b.clean_tiers(json.load(open('state.json')))}))"`, then with the ArtifactData tool on https://claude.ai/artifact/23YtGSRELbJUPeHgzEnQ9F, `get` collection `config` doc `roster`, and `set` it to that JSON (pass the version you read as if_version). If this fails, still treat the board as published and mention it in the notification.
+14. No Usage card: the owner sends the report weekly. Replace `tools/no_usage.json` with the new numbers and `added` date, then rebuild. Daily runs leave the file alone.
