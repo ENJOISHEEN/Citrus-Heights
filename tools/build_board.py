@@ -62,6 +62,21 @@ def _live(s,e,pub):
     return ' <b style="color:#fff;background:#1E7E34;padding:1px 6px;border-radius:4px">LIVE</b>' if s<=pub<=e else _status(s,e,pub)
 HUB='https://celestial.cable.comcast.com/knowledge/article-info?query=HOW20390'
 FLF='https://celestial.cable.comcast.com/knowledge/article-info?query=DEALS122'
+RV_START=dt.date(2026,12,11); RV_END=dt.date(2027,1,7)
+RV_LINK='https://celestial.cable.comcast.com/knowledge/article-info?query=CD925'
+def retail_visa_card(pub):
+    """Retail-only $200 Visa promo (owner's request 12/11/26). Shown full-width at the top of Operations until it ends."""
+    if pub>RV_END: return ''
+    rows=[('Timing','December 11 – January 7'),('Mobile service','XM'),('Total savings','<b>$200 Virtual Visa Prepaid card</b> (per account)'),
+      ('Who','New and existing members'),('Plans','All mobile plans <b>except By-the-Gig</b>'),
+      ('Lines','Add <b>two new lines in-store, same day</b>. <b>Line 1:</b> must be a Mobile line with a <b>36-month DPP</b>. <b>Line 2:</b> Mobile, smartwatch or tablet (BYOD, PIF or DPP).'),
+      ('Port required','No'),('New device required','<b>Yes</b> — one new mobile line must have a 36-month device DPP. Other lines can be DPP, BYOD or pay in full (PIF).')]
+    trs=''.join(f'<tr><td class="nm" style="white-space:nowrap;vertical-align:top">{a}</td><td style="text-align:left">{b}</td></tr>' for a,b in rows)
+    return ('<div class="card hl" style="grid-column:1/-1;border-color:#1E7E34;background:#EAF6EC"><h3 style="color:#1E7E34">💳 NEW · Retail only — $200 Visa Prepaid gift card when adding 2+ lines'
+      f'{_live(RV_START,RV_END,pub)}</h3>'
+      f'<div style="font-size:15px;margin-bottom:6px"><b>Add 2 lines in-store, same day → customer gets a $200 virtual Visa.</b> <a href="{RV_LINK}">Deal details (CD925) →</a></div>'
+      f'<div class="tw"><table><tbody>{trs}</tbody></table></div>'
+      '<div style="margin-top:6px"><b>Remember:</b> add both lines in-store on the same day · activate both lines within 30 days · $200 Visa per account · 75-day fulfillment · members who redeemed a Mastercard offer in 2026 are still eligible · virtual card valid up to 6 months, unused funds expire at expiration.</div></div>')
 def multiline_card(pub):
     tbl=('<div class="tw"><table><thead><tr><th>Targeted deal</th><th>Discount</th><th>Lines needed</th><th>Shows in the member\'s marketing as</th></tr></thead><tbody>'
          '<tr><td class="nm">$30 multi-line</td><td><b>$30 off</b> monthly mobile service</td><td><b>3+</b> mobile lines</td><td style="text-align:left">“Buy two mobile lines, get one free”</td></tr>'
@@ -272,7 +287,7 @@ def build(state,pub,out):
     NPS_SCORE=nps
     NPS_TEXT='<b>'+('Still under our 90 goal.' if nps<90 else 'At goal — keep it there.')+f'</b>'+(f' {state["nps"]["59010"][0]} responses this month.' if state["nps"]["59010"][0] is not None else '')+' <b>Ask every customer for the survey</b> and set the expectation of a 9–10 experience before they leave. <br><a href="nps/"><b>Open the NPS Focus page →</b></a>'
     CLEAN=clean_html(state)
-    NOUSE=no_usage_html()
+    NOUSE=''  # No Usage card removed 12/11 (report was inaccurate)
     GAMEPLAN=(f'''<section class="sec" id="plan"><div class="band"><span class="n">4</span><div><b>Game Plan</b><span class="sub">What we do from here</span></div></div>
     <div class="goalbox"><b class="t">🎯 Goal: {GOAL} RGUs (125% of the {TGT} plan)</b> — 100% doesn't pay.<br>{(f"We need <b>{GAP} more, {GAP/L:.1f} a day net</b>." if LEFT else f"Month closed at <b>{ACT}, {GAP} short</b> of the 125% line.")} Chargebacks and refunds pull RGUs back out, so <b>sell 35 a day</b> ({SELL*7} a week) for about {SELL*LEFT+ACT-GOAL} RGUs of cushion. We're at {PACE:.1f} a day — that's <b>about {math.ceil((SELL-PACE)*7/11)} more RGUs per rep, per week.</b><div class="mut" style="margin-top:4px">The plan moves with traffic and chargebacks ({PLAN_HIST}), so this resets daily.</div></div>
     <div class="two"><div class="card"><h3>The play call — every interaction</h3><ul><li><b>Internet customer new to Mobile? Check the Hub for the multi-line deal:</b> $30 off (3+ lines) or $60 off (4+ lines) — “buy two lines, get one or two free!” Position only the one shown, <b>all lines in the first order</b>, use their coupon code. None shown → First Line Free.</li><li><b>Internet → ask for TV</b> (only {S['tv']/S['int']*100:.0f}% attach today)</li><li><b>Every mobile line → Plus first</b>, Select as the step-down</li><li><b>Every walk-in → Internet + tablet + XM</b></li><li><b>Every device → accessory + a watch</b> ($10 Smartwatch Data Plan)</li></ul></div>
@@ -282,7 +297,7 @@ def build(state,pub,out):
     <details open><summary>Show store checkpoints</summary><div class="tw"><table class="nowrap"><thead><tr><th>By end of</th><th>RGUs @ 35/day</th><th>XM+ attach</th><th>TVs</th><th>Tablets</th><th>Watches</th></tr></thead><tbody><tr class="me"><td class="nm">Today (Day {DAY})</td><td>{ACT}</td><td>{ATT0:.0f}%</td><td>{S['tv']}</td><td>{STAB}</td><td>{S['wear']}</td></tr>{cp}</tbody></table></div><div class="mut" style="margin-top:4px">Only the RGU line moves with the plan; the rest are the fixed individual minimums spread evenly.</div></details>
     <details><summary>Show TV tiers (NFL/CFB)</summary><div class="tw"><table><thead><tr><th>Tier</th><th>$/mo</th><th>Key channels</th></tr></thead><tbody><tr><td class="nm">TV Core</td><td>$65</td><td>ABC, CBS, FOX, NBC</td></tr><tr><td class="nm">Sports &amp; News</td><td>$90</td><td>+ESPN/2, FS1/2, conf. networks (in-state), Peacock Premium</td></tr><tr><td class="nm">World Soccer Ticket</td><td>$95</td><td>+Deportes channels, X1 Box</td></tr><tr><td class="nm">TV Premium</td><td>$135</td><td>+NFL Network, ESPNU, ESPNEWS, conf. networks (out-of-state)</td></tr><tr><td class="nm">+ More Sports/Ent</td><td>$9.99</td><td>BTN (out-of-state), NFL RedZone</td></tr></tbody></table></div></details></section>''' if LEFT else '')
     RECAP=recap_block(state,d,LEFT,rank,len(mk_rows),nps)
-    BF_CARD=multiline_card(pub)+bf_card(pub)
+    BF_CARD=retail_visa_card(pub)+multiline_card(pub)+bf_card(pub)
     html=f'''<!DOCTYPE html>
     <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Daily Huddle Board — Bridge Xfinity #59010 — {DATE_LONG} (MTD {d.month}/1-{DATE_MD})</title>
