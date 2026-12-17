@@ -1,6 +1,6 @@
 {
  "date": "2026-12-16",
- "target": 636,
+ "target": 640,
  "plan_history": [
   740,
   750,
@@ -48,7 +48,8 @@
   652,
   628,
   632,
-  636
+  636,
+  640
  ],
  "store": {
   "rgu": 346,
@@ -256,7 +257,7 @@
  "market": {
   "59041": {
    "name": "Lodi",
-   "target": 284,
+   "target": 281,
    "rgu": 175,
    "traffic": 1320,
    "int": 37,
@@ -270,11 +271,11 @@
    "leg": 7,
    "wear": 2,
    "acc": 1454.64,
-   "trend": 133.2
+   "trend": 120.7
   },
   "59083": {
    "name": "Antelope",
-   "target": 320,
+   "target": 315,
    "rgu": 180,
    "traffic": 1479,
    "int": 39,
@@ -288,11 +289,11 @@
    "leg": 14,
    "wear": 5,
    "acc": 1249.73,
-   "trend": 120.1
+   "trend": 110.7
   },
   "59112": {
    "name": "Placerville",
-   "target": 167,
+   "target": 165,
    "rgu": 74,
    "traffic": 776,
    "int": 7,
@@ -306,7 +307,7 @@
    "leg": 6,
    "wear": 1,
    "acc": 529.83,
-   "trend": 118.8
+   "trend": 86.9
   },
   "59007": {
    "name": "Downtown Sacramento",
@@ -324,11 +325,11 @@
    "leg": -12,
    "wear": 2,
    "acc": 509.86,
-   "trend": 146.2
+   "trend": 121.0
   },
   "59005": {
    "name": "Elk Grove",
-   "target": 839,
+   "target": 826,
    "rgu": 489,
    "traffic": 3876,
    "int": 118,
@@ -342,11 +343,11 @@
    "leg": -5,
    "wear": 11,
    "acc": 2084.52,
-   "trend": 129.8
+   "trend": 114.7
   },
   "59010": {
    "name": "Sunrise Plaza",
-   "target": 636,
+   "target": 640,
    "rgu": 346,
    "traffic": 3004,
    "int": 55,
@@ -360,11 +361,11 @@
    "leg": 0,
    "wear": 19,
    "acc": 3459.2,
-   "trend": 117.0
+   "trend": 104.7
   },
   "59004": {
    "name": "Rancho Cordova",
-   "target": 517,
+   "target": 513,
    "rgu": 245,
    "traffic": 2405,
    "int": 77,
@@ -378,11 +379,11 @@
    "leg": 7,
    "wear": 16,
    "acc": 574.85,
-   "trend": 103.5
+   "trend": 92.5
   },
   "59095": {
    "name": "Florin Towne Center",
-   "target": 362,
+   "target": 357,
    "rgu": 182,
    "traffic": 1674,
    "int": 65,
@@ -396,7 +397,7 @@
    "leg": -8,
    "wear": 2,
    "acc": 669.81,
-   "trend": 119.9
+   "trend": 98.8
   }
  },
  "nps": {
