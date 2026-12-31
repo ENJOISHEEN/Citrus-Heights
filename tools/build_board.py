@@ -176,14 +176,15 @@ def recap_html(state,d,rank,nmk,nps):
         if not w: w.append(f"{r['rgu']} RGUs on the board this month")
         if r['rgu']<60: f.append(f"<b>Get to 60+ RGUs</b> (closed at {r['rgu']}) — about 2 a day")
         if a is not None and a<65: f.append(f"<b>XM+ attach to 65%</b> (was {a:.0f}%) — Plus first on every line")
+        if STD['jan'] and r['mo']<45: f.append(f"<b>XM: 45 (3 a day)</b> (had {r['mo']}) — mobile-only on every walk-in")
         if tab(r)<8: f.append(f"<b>Tablets: 8+</b> (had {tab(r)}) — pitch the $90 Internet + tablet bundle")
-        if r['tv']<4: f.append(f"<b>TV: 4+</b> (had {r['tv']}) — ask for TV on every Internet sale")
+        if r['tv']<STD['tv']: f.append(f"<b>TV: {STD['tv']}+{' (2 a week)' if STD['jan'] else ''}</b> (had {r['tv']}) — ask for TV on every Internet sale")
         if r['wear']<4: f.append(f"<b>Watches: 4+</b> (had {r['wear']})")
-        if r['acc']<450: f.append(f"<b>Accessories: $450+</b> (had ${r['acc']:,.0f})")
+        if r['acc']<STD['acc']: f.append(f"<b>Accessories: ${STD['acc']:,}+</b> (had ${r['acc']:,.0f})")
         if not f: f.append(f"Keep the standard — aim for 75+ RGUs again")
         cards+=(f'<div class="card"><h3>{r["name"]} · {r["rgu"]} RGUs</h3>'
                 f'<div style="color:var(--g);font-weight:700;font-size:12px;text-transform:uppercase">🏆 Wins</div><ul>'+''.join(f'<li>{x}</li>' for x in w[:3])+'</ul>'
-                f'<div style="color:var(--r);font-weight:700;font-size:12px;text-transform:uppercase;margin-top:6px">🎯 {nxt} focus</div><ul>'+''.join(f'<li>{x}</li>' for x in f[:2])+'</ul></div>')
+                f'<div style="color:var(--r);font-weight:700;font-size:12px;text-transform:uppercase;margin-top:6px">🎯 {nxt} focus</div><ul>'+''.join(f'<li>{x}</li>' for x in f[:3 if STD['jan'] else 2])+'</ul></div>')
     STAB=S['mt']-S['mo']; ATT=S['plus']/S['mo']*100 if S['mo'] else 0
     store=(f'<div class="tiles">'
       f'<div class="tile"><div class="l">Final RGUs</div><div class="v">{ACT}</div><div class="x">{ACT/TGT*100:.1f}% of {TGT} plan</div></div>'
@@ -195,8 +196,15 @@ def recap_html(state,d,rank,nmk,nps):
       f'<li><b>NPS {nps:.1f}</b>'+(f' on {state["nps"]["59010"][0]} responses' if state["nps"]["59010"][0] is not None else '')+'</li></ul></div>')
     return (f'<section class="sec" id="recap"><div class="band"><span class="n">★</span><div><b>{d.strftime("%B")} Recap</b><span class="sub">Month closed — wins and what each of us takes into {nxt}</span></div></div>'
       f'{store}<div class="grid">{cards}</div>'
-      f'<div class="mut" style="margin-top:6px">Standards: 60 RGUs minimum (75 target) · 65% XM+ attach · 4 TVs · 8 tablets · 4 watches · $450 accessories.</div></section>')
+      f'<div class="mut" style="margin-top:6px">'+('January standards: '+JAN_LINE+' · 60 RGUs minimum.' if STD['jan'] else 'Standards: 60 RGUs minimum (75 target) · 65% XM+ attach · 4 TVs · 8 tablets · 4 watches · $450 accessories.')+'</div></section>')
 import os
+JAN_START=dt.date(2027,1,1)
+def std(pub):
+    """Rep standards by publish date. January 2027 on: owner's new monthly focus (set 12/31/2026)."""
+    if pub>=JAN_START: return dict(jan=True,nps=86,xm=45,tv=8,tab=8,wear=4,acc=900)
+    return dict(jan=False,nps=90,xm=None,tv=4,tab=8,wear=4,acc=450)
+STD=std(dt.date(2026,12,1))
+JAN_LINE='45 XM (3 a day) · 8 TVs (2 a week) · 65% XM+ · 8 tablets (2 a week) · 4 watches (1 a week) · $900 ACC · 86% NPS'
 RECAP_FILE=os.path.join(os.path.dirname(os.path.abspath(__file__)),'last_recap.json')
 def recap_block(state,d,LEFT,rank,nmk,nps):
     """Month-end recap. Open on its first build (last day of the month); every build after that —
@@ -217,6 +225,8 @@ def recap_block(state,d,LEFT,rank,nmk,nps):
     return (f'<section class="sec" id="recap" style="margin-top:10px"><div class="card"><details><summary>★ {saved["month"]} recap &amp; {saved["nxt"]} focus items — tap to open</summary>'
             f'{inner}</details></div></section>')
 def build(state,pub,out):
+    global STD
+    STD=std(pub)
     S=state['store']; d=dt.date.fromisoformat(state['date'])
     DAY=d.day; DIM=calendar.monthrange(d.year,d.month)[1]; LEFT=DIM-DAY; L=max(LEFT,1); LEFT_TXT=(f'{LEFT} days left' if LEFT else 'final day — month closed'); TGT=state['target']; GOAL=math.ceil(TGT*1.25); ACT=S['rgu']; GAP=GOAL-ACT; PACE=ACT/DAY; SELL=35
     DATE_LONG=d.strftime('%B ')+str(d.day)+', 2026'; DATE_MD=f'{d.month}/{d.day}'
@@ -229,7 +239,7 @@ def build(state,pub,out):
     nps=state['nps']['59010'][1]
     MO=S['mo']; PL=S['plus']; Mtot=MO/DAY*LEFT; Ptot=0.65*(MO+Mtot); RATE=((Ptot-PL)/Mtot*100 if Mtot else 65.0)
     ATT0=PL/MO*100; STAB=S['mt']-S['mo']
-    TVN=max(0,4*n-S['tv']); TABN=max(0,8*n-STAB); WN=max(0,4*n-S['wear'])
+    TVN=max(0,STD['tv']*n-S['tv']); TABN=max(0,STD['tab']*n-STAB); WN=max(0,STD['wear']*n-S['wear'])
     def fl(b): return ' class="bad"' if b else ''
     slim=""
     for nme,g,t,i,tv,v,h,mt,mo,se,pl,lg,w,acc,cm in R:
@@ -251,9 +261,10 @@ def build(state,pub,out):
         mk+=f'<tr{" class=\"me\"" if me else ""}><td>{k}</td><td class="nm">{nm}</td><td>{x["a"]}/{x["tg"]}</td><td>{x["t"]:.1f}%</td><td>{x["conv"]:.1f}%</td><td>{x["tv"]}</td><td>{x["tab"]}</td><td>{x["w"]}</td><td{fl(x["at"]<65)}>{x["at"]:.0f}%</td><td>{m(x["acc"])}</td><td>{npsc}</td></tr>'
     rank=[x['c'] for x in mk_rows].index('59010')+1
     gp=""
+    XMC=(lambda mo:f'<td>{max(0,STD["xm"]-mo)}</td>') if STD['jan'] else (lambda mo:'')
     for nme,g,t,i,tv,v,h,mt,mo,se,pl,lg,w,acc,cm in R:
         tab=mt-mo; need=(SHARE-g)/L; pace=g/DAY
-        gp+=f'<tr><td class="nm">{nme}</td><td{fl(need>pace)}>{need:.1f} <span class="mut">(now {pace:.1f})</span></td><td>{max(0,4-tv)}</td><td>{max(0,8-tab)}</td><td>{max(0,4-w)}</td><td>${max(0,450-acc):,.0f}</td></tr>'
+        gp+=f'<tr><td class="nm">{nme}</td><td{fl(need>pace)}>{need:.1f} <span class="mut">(now {pace:.1f})</span></td>{XMC(mo)}<td>{max(0,STD['tv']-tv)}</td><td>{max(0,STD['tab']-tab)}</td><td>{max(0,STD['wear']-w)}</td><td>${max(0,STD['acc']-acc):,.0f}</td></tr>'
     cp=""
     for lab,dd in [(("Sun " if dt.date(d.year,d.month,x).weekday()==6 else ("Sat " if x==DIM else "Mon "))+f"{d.month}/{x}",x) for x in sorted({x for x in range(1,DIM+1) if dt.date(d.year,d.month,x).weekday()==6}|{DIM})]:
         if dd<=DAY: continue
@@ -270,10 +281,11 @@ def build(state,pub,out):
     flat=[r['name'].split()[0] for r in reps if r.get('daily',1)==0]
     above=[r['name'].split()[0] for r in reps if r['mo'] and r['plus']/r['mo']>=.65]
     tv0=[r['name'].split()[0] for r in reps if r['tv']==0]
-    foc=[f'<li><b>NPS {nps:.1f}</b> — '+('under' if nps<90 else 'at')+f' our 90 goal'+(f' ({state["nps"]["59010"][0]} responses)' if state["nps"]["59010"][0] is not None else '')+'</li>',
+    foc=[f'<li><b>NPS {nps:.1f}</b> — '+('under' if nps<STD['nps'] else 'at')+f' our {STD["nps"]} goal'+(f' ({state["nps"]["59010"][0]} responses)' if state["nps"]["59010"][0] is not None else '')+'</li>',
          f'<li><b>XM+ Attach {ATT0:.0f}%</b> — goal 65%'+(' · above 65%: '+', '.join(above) if above else '')+'</li>']
     behind=[f"{r['name'].split()[0]} ({r['rgu']})" for r in reps if r['rgu']*TF<60]
     foc.insert(0,'<li><b>California ask: 60 RGUs this month is the minimum</b> to stay on the team (60 is the floor, not max pay)'+(' · behind the 60 pace: '+', '.join(behind) if behind else ' · everyone is on pace')+'</li>')
+    if STD['jan']: foc.insert(0,'<li><b>JANUARY FOCUS — all systems good:</b> '+JAN_LINE+'</li>')
     foc.append('<li><b>PLAY CALL — MULTI-LINE:</b> every Internet customer new to Xfinity Mobile: check the <b>Membership Hub / Einstein360</b> for a targeted <b>$30 (3+ lines) or $60 (4+ lines)</b> discount — “buy two lines, get one or two free!” Position only the deal shown, put <b>all lines in the first order</b> with their coupon code. No discount → <b>First Line Free</b>.</li>')
     extra=[]
     if flat: extra.append('flat yesterday: '+', '.join(flat))
@@ -283,16 +295,16 @@ def build(state,pub,out):
     if extra: foc.append('<li>'+' · '.join(extra)+'</li>')
     WINS=''.join(wins); FOCUS=''.join(foc)
     MKT_SENT=f'<div class="card" style="margin-top:10px"><b>Market: Sunrise is #{rank} of {len(mk_rows)}</b> on trend ({mk_rows[rank-1]["t"]:.1f}%).'+(f' Next up: {mk_rows[rank-2]["name"]} at {mk_rows[rank-2]["t"]:.1f}%.' if rank>1 else '')
-    NPS_STYLE='' if nps>=90 else ' style="color:var(--r)"'
+    NPS_STYLE='' if nps>=STD['nps'] else ' style="color:var(--r)"'
     NPS_SCORE=nps
-    NPS_TEXT='<b>'+('Still under our 90 goal.' if nps<90 else 'At goal — keep it there.')+f'</b>'+(f' {state["nps"]["59010"][0]} responses this month.' if state["nps"]["59010"][0] is not None else '')+' <b>Ask every customer for the survey</b> and set the expectation of a 9–10 experience before they leave. <br><a href="nps/"><b>Open the NPS Focus page →</b></a>'
+    NPS_TEXT='<b>'+(f'Still under our {STD["nps"]} goal.' if nps<STD['nps'] else 'At goal — keep it there.')+f'</b>'+(f' {state["nps"]["59010"][0]} responses this month.' if state["nps"]["59010"][0] is not None else '')+' <b>Ask every customer for the survey</b> and set the expectation of a 9–10 experience before they leave. <br><a href="nps/"><b>Open the NPS Focus page →</b></a>'
     CLEAN=clean_html(state)
     NOUSE=''  # No Usage card removed 12/11 (report was inaccurate)
     GAMEPLAN=(f'''<section class="sec" id="plan"><div class="band"><span class="n">4</span><div><b>Game Plan</b><span class="sub">What we do from here</span></div></div>
     <div class="goalbox"><b class="t">🎯 Goal: {GOAL} RGUs (125% of the {TGT} plan)</b> — 100% doesn't pay.<br>{(f"We need <b>{GAP} more, {GAP/L:.1f} a day net</b>." if LEFT else f"Month closed at <b>{ACT}, {GAP} short</b> of the 125% line.")} Chargebacks and refunds pull RGUs back out, so <b>sell 35 a day</b> ({SELL*7} a week) for about {SELL*LEFT+ACT-GOAL} RGUs of cushion. We're at {PACE:.1f} a day — that's <b>about {math.ceil((SELL-PACE)*7/11)} more RGUs per rep, per week.</b><div class="mut" style="margin-top:4px">The plan moves with traffic and chargebacks ({PLAN_HIST}), so this resets daily.</div></div>
     <div class="two"><div class="card"><h3>The play call — every interaction</h3><ul><li><b>Internet customer new to Mobile? Check the Hub for the multi-line deal:</b> $30 off (3+ lines) or $60 off (4+ lines) — “buy two lines, get one or two free!” Position only the one shown, <b>all lines in the first order</b>, use their coupon code. None shown → First Line Free.</li><li><b>Internet → ask for TV</b> (only {S['tv']/S['int']*100:.0f}% attach today)</li><li><b>Every mobile line → Plus first</b>, Select as the step-down</li><li><b>Every walk-in → Internet + tablet + XM</b></li><li><b>Every device → accessory + a watch</b> ($10 Smartwatch Data Plan)</li></ul></div>
-    <div class="card"><h3>This week, as a store</h3><ul><li><b>{SELL*7} RGUs</b> (35 a day)</li><li><b>~{RATE:.0f}% XM+ Attach</b> on every mobile-only sale</li><li><b>{round(TVN/L*7)} TVs · {round(TABN/L*7)} tablets · {round(WN/L*7)} watches</b></li><li>Everyone: 75 RGUs · 4 TVs · 40 Plus · 65% attach · $450 ACC · 4 watches · 8 tablets · 90% NPS</li></ul></div></div>
-    <div class="tw"><table><thead><tr><th>Rep — what you still need</th><th>RGUs per day to {SHARE}</th><th>TVs to 4</th><th>Tablets to 8</th><th>Watches to 4</th><th>ACC to $450</th></tr></thead><tbody>{gp}</tbody></table></div>
+    <div class="card"><h3>This week, as a store</h3><ul><li><b>{SELL*7} RGUs</b> (35 a day)</li><li><b>~{RATE:.0f}% XM+ Attach</b> on every mobile-only sale</li><li><b>{round(TVN/L*7)} TVs · {round(TABN/L*7)} tablets · {round(WN/L*7)} watches</b></li><li>{('Everyone this month: '+JAN_LINE) if STD['jan'] else 'Everyone: 75 RGUs · 4 TVs · 40 Plus · 65% attach · $450 ACC · 4 watches · 8 tablets · 90% NPS'}</li></ul></div></div>
+    <div class="tw"><table><thead><tr><th>Rep — what you still need</th><th>RGUs per day to {SHARE}</th>{'<th>XM to 45</th>' if STD['jan'] else ''}<th>TVs to {STD['tv']}</th><th>Tablets to {STD['tab']}</th><th>Watches to {STD['wear']}</th><th>ACC to ${STD['acc']}</th></tr></thead><tbody>{gp}</tbody></table></div>
     <div class="mut" style="margin-top:4px">{SHARE} RGUs = each rep's equal share of selling 35 a day. Red = needing more than your current pace.</div>
     <details open><summary>Show store checkpoints</summary><div class="tw"><table class="nowrap"><thead><tr><th>By end of</th><th>RGUs @ 35/day</th><th>XM+ attach</th><th>TVs</th><th>Tablets</th><th>Watches</th></tr></thead><tbody><tr class="me"><td class="nm">Today (Day {DAY})</td><td>{ACT}</td><td>{ATT0:.0f}%</td><td>{S['tv']}</td><td>{STAB}</td><td>{S['wear']}</td></tr>{cp}</tbody></table></div><div class="mut" style="margin-top:4px">Only the RGU line moves with the plan; the rest are the fixed individual minimums spread evenly.</div></details>
     <details><summary>Show TV tiers (NFL/CFB)</summary><div class="tw"><table><thead><tr><th>Tier</th><th>$/mo</th><th>Key channels</th></tr></thead><tbody><tr><td class="nm">TV Core</td><td>$65</td><td>ABC, CBS, FOX, NBC</td></tr><tr><td class="nm">Sports &amp; News</td><td>$90</td><td>+ESPN/2, FS1/2, conf. networks (in-state), Peacock Premium</td></tr><tr><td class="nm">World Soccer Ticket</td><td>$95</td><td>+Deportes channels, X1 Box</td></tr><tr><td class="nm">TV Premium</td><td>$135</td><td>+NFL Network, ESPNU, ESPNEWS, conf. networks (out-of-state)</td></tr><tr><td class="nm">+ More Sports/Ent</td><td>$9.99</td><td>BTN (out-of-state), NFL RedZone</td></tr></tbody></table></div></details></section>''' if LEFT else '')
@@ -366,7 +378,7 @@ def build(state,pub,out):
     <div class="mut" style="margin-top:8px">BMOR standards: inventory counts solid · overtime ≤2% · zero Disco/Reco · No Usage under 10%</div></section>
 
     <section class="sec" id="nps"><div class="band"><span class="n">2</span><div><b>NPS</b><span class="sub">How customers rate us</span></div></div>
-    <div class="nps"><div class="big"{NPS_STYLE}>{NPS_SCORE:.1f}<small>MTD · goal 90</small></div>
+    <div class="nps"><div class="big"{NPS_STYLE}>{NPS_SCORE:.1f}<small>MTD · goal {STD['nps']}</small></div>
     <div style="flex:1;min-width:240px">{NPS_TEXT}</div></div></section>
 
     <section class="sec" id="results"><div class="band"><span class="n">3</span><div><b>Results</b><span class="sub">Where we are after Day {DAY}</span></div></div>
