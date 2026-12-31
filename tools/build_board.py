@@ -184,7 +184,7 @@ def recap_html(state,d,rank,nmk,nps):
         if not f: f.append(f"Keep the standard — aim for 75+ RGUs again")
         cards+=(f'<div class="card"><h3>{r["name"]} · {r["rgu"]} RGUs</h3>'
                 f'<div style="color:var(--g);font-weight:700;font-size:12px;text-transform:uppercase">🏆 Wins</div><ul>'+''.join(f'<li>{x}</li>' for x in w[:3])+'</ul>'
-                f'<div style="color:var(--r);font-weight:700;font-size:12px;text-transform:uppercase;margin-top:6px">🎯 {nxt} focus</div><ul>'+''.join(f'<li>{x}</li>' for x in f[:3 if STD['jan'] else 2])+'</ul></div>')
+                f'<div style="border:2px solid var(--p);background:#FBF7FF;border-radius:8px;padding:8px 10px;margin-top:10px"><div style="color:var(--p);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.3px">🎯 {nxt} focus</div><ul style="margin-top:4px">'+''.join(f'<li>{x}</li>' for x in f[:3 if STD['jan'] else 2])+'</ul></div></div>')
     STAB=S['mt']-S['mo']; ATT=S['plus']/S['mo']*100 if S['mo'] else 0
     store=(f'<div class="tiles">'
       f'<div class="tile"><div class="l">Final RGUs</div><div class="v">{ACT}</div><div class="x">{ACT/TGT*100:.1f}% of {TGT} plan</div></div>'
