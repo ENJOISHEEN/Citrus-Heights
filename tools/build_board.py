@@ -184,7 +184,7 @@ def recap_html(state,d,rank,nmk,nps):
         if not f: f.append(f"Keep the standard — aim for 75+ RGUs again")
         cards+=(f'<div class="card"><h3>{r["name"]} · {r["rgu"]} RGUs</h3>'
                 f'<div style="color:var(--g);font-weight:700;font-size:12px;text-transform:uppercase">🏆 Wins</div><ul>'+''.join(f'<li>{x}</li>' for x in w[:3])+'</ul>'
-                f'<div style="border:2px solid var(--p);background:var(--pl);border-radius:6px;padding:8px 10px;margin-top:10px"><div style="color:var(--p);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.3px">🎯 {nxt} focus</div><ul style="margin-top:4px">'+''.join(f'<li>{x}</li>' for x in f[:3 if STD['jan'] else 2])+'</ul></div></div>')
+                f'<div style="border:2px solid var(--p);background:var(--pl);border-radius:10px;padding:8px 10px;margin-top:10px"><div style="color:var(--p);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.3px">🎯 {nxt} focus</div><ul style="margin-top:4px">'+''.join(f'<li>{x}</li>' for x in f[:3 if STD['jan'] else 2])+'</ul></div></div>')
     STAB=S['mt']-S['mo']; ATT=S['plus']/S['mo']*100 if S['mo'] else 0
     store=(f'<div class="tiles">'
       f'<div class="tile"><div class="l">Final RGUs</div><div class="v">{ACT}</div><div class="x">{ACT/TGT*100:.1f}% of {TGT} plan</div></div>'
@@ -313,51 +313,56 @@ def build(state,pub,out):
     html=f'''<!DOCTYPE html>
     <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Daily Huddle Board — Bridge Xfinity #59010 — {DATE_LONG} (MTD {d.month}/1-{DATE_MD})</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
     <style>
-    /* Look matches The Heights Sales Board: dark header strip, condensed uppercase labels, hairline grid, marker-blue accent */
-    :root{{--p:#1f4e8c;--pl:#f6f8fa;--bd:#d3dbe2;--g:#1E7E34;--r:#c8381f;--a:#B8720C;--t:#17222d;--mut:#5a6a79;--bg:#eef1f4;--head:#17222d;--hi:#f2f5f8;--fd:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--fb:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}}
-    *{{box-sizing:border-box}} body{{margin:0;font-family:var(--fb);color:var(--t);background:var(--bg);font-size:15px;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-    .wrap{{max-width:1040px;margin:0 auto;padding:12px 16px 30px}}
-    header{{display:flex;justify-content:space-between;align-items:center;background:var(--head);color:var(--hi);border-radius:6px;padding:10px 16px;gap:10px;flex-wrap:wrap}}
-    header h1{{margin:0;font:700 clamp(22px,3.6vw,34px)/1 var(--fd);letter-spacing:.04em;text-transform:uppercase;color:var(--hi)}} header .s{{font:500 14px/1.2 var(--fd);letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin-top:4px}} header .d{{text-align:right;font:600 clamp(18px,2.2vw,24px)/1.1 var(--fd);letter-spacing:.05em;text-transform:uppercase}} header .d small{{display:block;font:500 12px/1.3 var(--fb);letter-spacing:.06em;opacity:.75}}
-    .goalbar{{background:#FFF4CE;border:2px solid #E8B800;border-radius:6px;padding:8px 12px;margin:10px 0;text-align:center;font-weight:700;color:#6b5200}}
-    nav{{display:flex;gap:6px;margin:8px 0;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}}
-    nav a{{flex:1;text-align:center;background:#fff;border:1px solid var(--bd);border-radius:5px;padding:8px 2px;color:var(--t);font:600 15px/1 var(--fd);letter-spacing:.08em;text-transform:uppercase;text-decoration:none}}
-    .sec{{margin-top:18px}}
-    .band{{display:flex;align-items:center;gap:10px;background:var(--head);color:var(--hi);border-radius:6px;padding:8px 12px;margin-bottom:10px}}
-    .band .n{{background:var(--hi);color:var(--head);width:26px;height:26px;border-radius:50%;font:700 15px/1 var(--fd);display:flex;align-items:center;justify-content:center;flex:none}}
-    .band b{{font:700 20px/1 var(--fd);text-transform:uppercase;letter-spacing:.08em}} .band span.sub{{display:block;font-size:12px;opacity:.8;margin-top:2px}}
+    /* Look follows the Citrus Heights Daily Heist Log sheet: navy frame, sunset gradient rules, pastel tinted columns */
+    :root{{--navy:#1b1438;--pu:#7a3cf2;--pk:#ff3d8b;--te:#14b8b0;--or:#f7a93b;--lav:#ece8f9;--p:#6a30d6;--pl:#f6f3fd;--bd:#d9d3ea;--g:#1E7E34;--r:#d4204f;--a:#B8720C;--t:#1b1438;--mut:#6b6488;--fd:"Poppins","Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--fb:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--c1:#fde3ee;--c2:#ece8f9;--c3:#def5f1;--c4:#fdeadb;--c5:#fff3cf}}
+    *{{box-sizing:border-box}} body{{margin:0;font-family:var(--fb);color:var(--t);background:#fff;font-size:15px;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    .wrap{{max-width:1040px;margin:10px auto;padding:14px 18px 26px;border:3px solid var(--navy);border-radius:22px}}
+    header{{position:relative;display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;gap:10px;flex-wrap:wrap}}
+    header::after{{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--pu),var(--pk) 50%,var(--or))}}
+    header .logo{{display:flex;align-items:center;gap:12px}} header .logo svg{{width:54px;height:54px;flex:none}}
+    header h1{{margin:0;font:800 clamp(26px,4.4vw,38px)/1 var(--fd);letter-spacing:-.01em}} header h1 .c{{color:var(--pu)}} header h1 .h{{color:var(--pk)}}
+    header .s{{font:700 11px/1.2 var(--fb);letter-spacing:.24em;text-transform:uppercase;color:var(--navy);margin-top:6px}} header .d{{text-align:right;font:700 15px/1.2 var(--fb);color:var(--navy)}} header .d small{{display:block;font-weight:500;color:var(--mut);font-size:12px;margin-top:2px}}
+    .goalbar{{background:linear-gradient(90deg,var(--c1),var(--c5));border:2px solid var(--navy);border-radius:12px;padding:8px 12px;margin:14px 0 10px;text-align:center;font-weight:700;color:var(--navy)}}
+    nav{{display:flex;gap:6px;margin:8px 0;position:sticky;top:0;background:#fff;padding:6px 0;z-index:5}}
+    nav a{{flex:1;text-align:center;background:var(--lav);border:2px solid var(--navy);border-radius:999px;padding:7px 2px;color:var(--navy);font:700 12px/1.2 var(--fb);letter-spacing:.08em;text-transform:uppercase;text-decoration:none}}
+    .sec{{margin-top:20px}}
+    .band{{display:flex;align-items:center;gap:10px;margin-bottom:10px}}
+    .band::after{{content:"";flex:1;min-width:24px;height:2px;background:linear-gradient(90deg,var(--pk),var(--te))}}
+    .band .n{{background:var(--navy);color:#fff;width:26px;height:26px;border-radius:50%;font:800 13px/1 var(--fb);display:flex;align-items:center;justify-content:center;flex:none}}
+    .band div{{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}}
+    .band b{{font:800 14px/1.2 var(--fb);text-transform:uppercase;letter-spacing:.2em;color:var(--navy)}} .band span.sub{{display:inline;font-size:12px;color:var(--mut);font-weight:500}}
     .grid{{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}}
-    .card{{border:1px solid var(--bd);border-radius:6px;padding:10px 12px;background:#fff}}
-    .card h3{{margin:0 0 6px;font:700 17px/1.1 var(--fd);color:var(--t);text-transform:uppercase;letter-spacing:.08em}}
-    .card.alert{{background:#FDECEA;border-color:var(--r)}} .card.alert h3{{color:var(--r)}}
-    .grid>*,.two>*{{min-width:0}} .card.hl{{border:3px solid var(--p);background:var(--pl)}} .card.hl h3{{font-size:19px}}
-    .card.green{{background:#EEF6EF;border-color:var(--g)}} .card.green h3{{color:var(--g)}}
+    .card{{border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px;background:#fff}}
+    .card h3{{margin:0 0 6px;font:800 13px/1.2 var(--fb);color:var(--navy);text-transform:uppercase;letter-spacing:.16em}}
+    .card.alert{{background:#FFEAF2;border-color:var(--pk)}} .card.alert h3{{color:var(--r)}}
+    .grid>*,.two>*{{min-width:0}} .card.hl{{border:3px solid var(--navy);background:#fff}} .card.hl h3{{font-size:15px;background:var(--c1);margin:-10px -12px 8px;padding:8px 12px;border-radius:9px 9px 0 0;text-align:center}}
+    .card.green{{background:#E4F7F3;border-color:var(--te)}} .card.green h3{{color:#0b7d77}}
     .card ul{{margin:0;padding-left:18px}} .card li{{margin:2px 0}}
     .tiles{{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}}
-    .tile{{background:#fff;border:1px solid var(--bd);border-radius:6px;padding:8px 10px;text-align:center}}
-    .tile .l{{font:600 14px/1.2 var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}} .tile .v{{font:700 34px/1.1 var(--fd);font-variant-numeric:tabular-nums}} .tile .x{{font-size:12px;color:var(--mut)}}
+    .tile{{background:var(--c2);border:2px solid var(--navy);border-radius:12px;padding:8px 10px;text-align:center}} .tile:nth-child(4n+1){{background:var(--c1)}} .tile:nth-child(4n+2){{background:var(--c2)}} .tile:nth-child(4n+3){{background:var(--c3)}} .tile:nth-child(4n+4){{background:var(--c4)}}
+    .tile .l{{font:800 10px/1.2 var(--fb);letter-spacing:.18em;text-transform:uppercase;color:var(--navy)}} .tile .v{{font:800 28px/1.15 var(--fd);font-variant-numeric:tabular-nums}} .tile .x{{font-size:12px;color:var(--mut)}}
     .tile .v.red{{color:var(--r)}}
     table{{width:100%;border-collapse:collapse;font-size:14px}}
-    th{{background:var(--pl);color:var(--t);font:600 14px/1.1 var(--fd);letter-spacing:.08em;text-transform:uppercase;padding:8px 7px;text-align:right;border-bottom:1px solid var(--bd)}} th:first-child,td.nm{{text-align:left}}
-    td{{padding:6px 7px;text-align:right;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}} td.nm{{font:700 16px/1.1 var(--fd);letter-spacing:.03em;text-transform:uppercase;background:var(--pl)}}
-    tr:nth-child(even) td{{background:#fff}} tr:nth-child(even) td.nm{{background:var(--pl)}} td.bad{{background:#FDE0E0!important;color:var(--r);font-weight:800}} tr.tot td{{background:var(--head)!important;color:var(--hi);font-weight:800}} tr.me td{{background:#e6edf6!important;font-weight:800}}
-    .tw{{overflow-x:auto;border:1px solid var(--bd);border-radius:6px;background:#fff}}
+    th{{background:var(--c2);color:var(--navy);font:800 10.5px/1.1 var(--fb);letter-spacing:.14em;text-transform:uppercase;padding:8px 7px;text-align:right;border-bottom:2px solid var(--navy)}} th:nth-child(5n+2){{background:var(--c1)}} th:nth-child(5n+3){{background:var(--c2)}} th:nth-child(5n+4){{background:var(--c3)}} th:nth-child(5n+5){{background:var(--c4)}} th:nth-child(5n+1){{background:var(--c5)}} th:first-child,td.nm{{text-align:left}} th:first-child{{background:var(--lav)}}
+    td{{padding:6px 7px;text-align:right;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}} td.nm{{font-weight:700}}
+    tr:nth-child(even) td{{background:#faf8fe}} td.bad{{background:#FFE0EA!important;color:var(--r);font-weight:800}} tr.tot td{{background:#FFEBDB!important;color:var(--navy);font-weight:800;border-top:2px solid var(--navy)}} tr.me td{{background:#EFE9FD!important;font-weight:800}}
+    .tw{{overflow-x:auto;border:1.5px solid var(--bd);border-radius:12px}}
     .mut{{color:var(--mut);font-size:.85em;font-weight:400}}
     details{{margin-top:8px}} details:not([open])>*:not(summary){{display:none!important}} summary{{cursor:pointer;color:var(--p);font-weight:700;font-size:13px;padding:6px 0;list-style:none}} summary::before{{content:"▸ "}} details[open] summary::before{{content:"▾ "}}
-    .nps{{display:flex;gap:18px;align-items:center;border:1px solid var(--bd);border-radius:6px;padding:10px 14px;flex-wrap:wrap;background:#fff}}
-    .nps .big{{font:700 50px/1 var(--fd);color:var(--r);text-align:center}} .nps .big small{{display:block;font:600 12px/1.2 var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}}
+    .nps{{display:flex;gap:18px;align-items:center;border:1.5px solid var(--bd);border-radius:12px;padding:10px 14px;flex-wrap:wrap}}
+    .nps .big{{font:800 44px/1 var(--fd);color:var(--pk);text-align:center}} .nps .big small{{display:block;font:700 10px/1.2 var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}}
     .two{{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}}
     .nowrap td,.nowrap th{{white-space:nowrap}}
-    a{{color:var(--p)}} .goalbox{{background:#EAF6EC;border:2px solid var(--g);border-radius:6px;padding:10px 14px;margin-bottom:10px}}
-    .goalbox b.t{{color:var(--g);text-transform:uppercase}}
-    .foot{{font-size:11px;color:#999;margin-top:16px;text-align:center}}
-    @media(max-width:760px){{.grid,.two{{grid-template-columns:1fr}} .tiles{{grid-template-columns:repeat(2,1fr)}} header h1{{font-size:22px}} header .d{{text-align:left}} table{{font-size:13px}} nav{{gap:4px}} nav a{{font-size:13px;letter-spacing:.02em;padding:8px 0;min-width:0}}}}
+    a{{color:var(--p)}} .goalbox{{background:#E4F7F3;border:2px solid var(--navy);border-radius:12px;padding:10px 14px;margin-bottom:10px}}
+    .goalbox b.t{{color:#0b7d77;text-transform:uppercase;letter-spacing:.06em}}
+    .foot{{font:600 11px/1.3 var(--fb);letter-spacing:.06em;color:var(--mut);margin-top:16px;text-align:center}}
+    @media(max-width:760px){{.wrap{{margin:0;padding:12px 10px 22px;border-width:2px;border-radius:14px}} .grid,.two{{grid-template-columns:1fr}} .tiles{{grid-template-columns:repeat(2,1fr)}} header h1{{font-size:26px}} header .d{{text-align:left}} table{{font-size:13px}} nav{{gap:4px}} nav a{{font-size:11px;letter-spacing:.02em;padding:7px 0;min-width:0}}}}
     @page{{size:11in 8.5in landscape;margin:.3in}}
-    @media print{{body{{font-size:11px;background:#fff}} nav{{display:none}} .wrap{{max-width:none;padding:0}} .sec{{break-after:page;margin-top:0}} .sec:last-of-type{{break-after:auto}} table{{font-size:10.5px}} .tile .v{{font-size:22px}} th{{font-size:11px}} td{{padding:3px 6px}} summary{{display:none}} details:not([open]){{display:none}} #ops{{break-after:auto}} #nps{{break-after:page}} .card{{break-inside:avoid}}}}
+    @media print{{body{{font-size:11px}} nav{{display:none}} .wrap{{max-width:none;margin:0;padding:8px;border-width:2px}} .sec{{break-after:page;margin-top:0}} .sec:last-of-type{{break-after:auto}} table{{font-size:10.5px}} .tile .v{{font-size:20px}} th{{font-size:9px}} td{{padding:3px 6px}} summary{{display:none}} details:not([open]){{display:none}} #ops{{break-after:auto}} #nps{{break-after:page}} .card{{break-inside:avoid}}}}
     </style></head><body><div class="wrap">
-    <header><div><h1>Daily Huddle Board</h1><div class="s">Bridge Xfinity Store #59010 — Sunrise Plaza</div></div><div class="d">{DATE_LONG} (MTD {d.month}/1-{DATE_MD})<small>Day {DAY} of {DIM} · {LEFT_TXT}</small></div></header>
+    <header><div class="logo"><svg viewBox="0 0 54 54" aria-hidden="true"><defs><linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3d8b"/><stop offset="1" stop-color="#f7a93b"/></linearGradient></defs><circle cx="33" cy="26" r="15" fill="url(#sn)" opacity=".55"/><path d="M14 46 C14 34 16 24 20 14" stroke="#1b1438" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 14 C12 10 6 14 4 20 M20 14 C14 8 24 4 32 10 M20 14 C28 12 34 18 32 24 M20 14 C14 16 10 22 12 28" stroke="#1b1438" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M6 48 H48" stroke="#1b1438" stroke-width="3" stroke-linecap="round"/></svg><div><h1><span class="c">Citrus</span> <span class="h">Heights</span></h1><div class="s">Daily Huddle Board · Store #59010 — Sunrise Plaza</div></div></div><div class="d">{DATE_LONG} (MTD {d.month}/1-{DATE_MD})<small>Day {DAY} of {DIM} · {LEFT_TXT}</small></div></header>
     {(f'<div class="goalbar">🎯 GOAL: 125% OF PLAN = {GOAL} RGUs &nbsp;·&nbsp; we\'re at {ACT} &nbsp;·&nbsp; sell 35 a day to cover chargebacks &amp; refunds</div>' if LEFT else f'<div class="goalbar">📅 {d.strftime("%B").upper()} IS CLOSED: {ACT} RGUs &nbsp;·&nbsp; {ACT/TGT*100:.1f}% of plan &nbsp;·&nbsp; tap ★ Recap to review</div>')}
     <nav>{'<a href="#recap">★ Recap</a>' if RECAP else ''}<a href="#ops">① Operations</a><a href="#nps">② NPS</a><a href="#results">③ Results</a>{'<a href="#plan">④ Game Plan</a>' if LEFT else ''}</nav>
     {RECAP}
