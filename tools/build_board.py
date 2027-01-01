@@ -4,11 +4,11 @@ L='https://celestial.cable.comcast.com/knowledge/article-info/?query=24031916560
 GROUPS=["Ashton, Brianna &amp; Joseph","Kevin, Daisy &amp; Josh","Kenneth, Justin &amp; Nancy","De-Jon &amp; Andrew","Albert &amp; Jayme"]
 ZONES=["A Front &amp; Windows","B Sales Floor","C Register Area","D Back Room","E Restroom &amp; Supply"]
 
-# Mobile promo calendar (source: the owner's "most up to date promotions" doc, 12/3/26).
+# Mobile promo calendar (source: the owner's promotions list, updated 1/1/27: device deals run through 1/14/27).
 # Row: (name, start, end, savings, new line, upgrade, port, trade-in, DPP, plans)
 # Re-run build_board.py any day: the card shows what is live, starting soon, or ending soon.
 Y='✓'; N='✗'
-BF_START=dt.date(2026,11,11); BF_END=dt.date(2027,1,7)
+BF_START=dt.date(2026,11,11); BF_END=dt.date(2027,1,14)
 PP='Plus, Premium'
 TIPS=[  # trade-in + 36-mo DPP required, no port needed
  ('Google — new lines', BF_START, BF_END, 'Up to $1,500', Y,N,N,Y,Y,PP),
@@ -23,13 +23,13 @@ NOTRADE=[  # DPP required, no trade-in
  ('moto g play 2026 “On Us”', dt.date(2026,11,17), BF_END, '$220', Y,N,Y,N,Y,'All XM plans'),
  ('Google — new lines', BF_START, BF_END, '$750', Y,N,Y,N,Y,PP),
  ('Google — upgrade', BF_START, BF_END, '$550', N,Y,N,N,Y,PP),
- ('Samsung — new lines', dt.date(2026,10,9), BF_END, '$500', Y,N,Y,N,Y,PP),
- ('Samsung — upgrade', BF_START, BF_END, '$300', N,Y,N,N,Y,PP),
+ ('Samsung — new lines', dt.date(2026,8,26), BF_END, '$500', Y,N,Y,N,Y,PP),
+ ('Samsung — upgrade', dt.date(2026,10,9), BF_END, '$300', N,Y,N,N,Y,PP),
  ('Apple &amp; Moto — new lines', BF_START, BF_END, '$400', Y,N,Y,N,Y,PP),
  ('Apple &amp; Moto — upgrade', BF_START, BF_END, '$200', N,Y,N,N,Y,PP),
 ]
 ANYTIME=[  # existing lines only, no trade-in, no port
- ('Apple &amp; Moto', BF_START, BF_END, '$200', N,Y,N,N,Y,PP),
+ ('Apple iPhones', BF_START, BF_END, '$200', N,Y,N,N,Y,PP),
  ('Google', BF_START, BF_END, '$300', N,Y,N,N,Y,PP),
  ('Samsung (XM only)', dt.date(2026,10,9), BF_END, '$300', N,Y,N,N,Y,PP),
 ]
@@ -62,12 +62,12 @@ def _live(s,e,pub):
     return ' <b style="color:#fff;background:#1E7E34;padding:1px 6px;border-radius:4px">LIVE</b>' if s<=pub<=e else _status(s,e,pub)
 HUB='https://celestial.cable.comcast.com/knowledge/article-info?query=HOW20390'
 FLF='https://celestial.cable.comcast.com/knowledge/article-info?query=DEALS122'
-RV_START=dt.date(2026,12,11); RV_END=dt.date(2027,1,7)
+RV_START=dt.date(2026,11,17); RV_END=dt.date(2027,1,14)
 RV_LINK='https://celestial.cable.comcast.com/knowledge/article-info?query=CD925'
 def retail_visa_card(pub):
     """Retail-only $200 Visa promo (owner's request 12/11/26). Shown full-width at the top of Operations until it ends."""
     if pub>RV_END: return ''
-    rows=[('Timing','December 11 – January 7'),('Mobile service','XM'),('Total savings','<b>$200 Virtual Visa Prepaid card</b> (per account)'),
+    rows=[('Timing','November 17 – January 14'),('Mobile service','XM'),('Total savings','<b>$200 Virtual Visa Prepaid card</b> (per account)'),
       ('Who','New and existing members'),('Plans','All mobile plans <b>except By-the-Gig</b>'),
       ('Lines','Add <b>two new lines in-store, same day</b>. <b>Line 1:</b> must be a Mobile line with a <b>36-month DPP</b>. <b>Line 2:</b> Mobile, smartwatch or tablet (BYOD, PIF or DPP).'),
       ('Port required','No'),('New device required','<b>Yes</b> — one new mobile line must have a 36-month device DPP. Other lines can be DPP, BYOD or pay in full (PIF).')]
@@ -104,13 +104,13 @@ def bf_card(pub):
      '<li><b>TIPs (trade-in + DPP):</b> new lines up to <b>$1,500 Google · $1,300 Samsung · $1,200 Apple &amp; Moto</b> · upgrades up to $1,230 / $1,100 / $930 · Mobile Plus or Premium Unlimited</li>'
      '<li><b>TIPs Plus Up (from 11/17):</b> their trade-in value <b>+ $200</b> on new lines · all XM plans</li>'
      '<li><b>No trade-in:</b> new lines (port required) <b>$750 Google · $500 Samsung · $400 Apple &amp; Moto</b> · <b>moto g play 2026 “On Us”</b> ($220) · upgrades $550 / $300 / $200</li>'
-     '<li><b>Upgrade anytime</b> (existing lines): $200 Apple &amp; Moto · $300 Google · $300 Samsung</li>'
+     '<li><b>Upgrade anytime</b> (existing lines): $200 Apple iPhones · $300 Google · $300 Samsung</li>'
      '<li><b>Free line:</b> first Mobile Select line free for 12 months (always on, 300 Mbps+ internet) — <b>stacks with device deals</b>, not with the targeted multi-line discount</li>'
      '<li><b>Also:</b> Diamond members $300 off watches · waived $25 activation for new XM customers · most deals end '+f'{BF_END.month}/{BF_END.day}</li>')
     details=(
         '<details><summary>Show deal tables &amp; links</summary>'
         f'<div class="tw"><b><a href="{L}#TIPSdeals">TIPs — trade-in required</a></b>{bf_table(TIPS,pub)}</div>'
-        f'<div class="tw" style="margin-top:6px"><b><a href="{L}#flagship">No trade-in</a></b>{bf_table(NOTRADE,pub)}</div>'
+        f'<div class="tw" style="margin-top:6px"><b><a href="{L}#notradein">No trade-in</a></b>{bf_table(NOTRADE,pub)}</div>'
         f'<div class="tw" style="margin-top:6px"><b><a href="{L}#anytime">Upgrade anytime</a> (existing lines only)</b>{bf_table(ANYTIME,pub)}</div>'
         f'<div class="tw" style="margin-top:6px"><b>Smartwatch</b>{bf_table(WATCH,pub)}</div>'
         f'<div class="tw" style="margin-top:6px"><b>Free line &amp; service discounts</b>{svc_table(SERVICE,pub)}</div>'
